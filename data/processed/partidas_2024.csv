@@ -1,0 +1,381 @@
+ID,rodata,data,mandante,visitante,mandante_Placar,visitante_Placar,amarelos_mandante,vermelhos_mandante,amarelos_visitante,vermelhos_visitante
+8406,1,13/04/2024,Internacional,Bahia,2,1,5,0,3,0
+8407,1,13/04/2024,Criciuma,Juventude,1,1,4,0,6,0
+8408,1,13/04/2024,Fluminense,Bragantino,2,2,3,0,4,0
+8409,1,13/04/2024,Sao Paulo,Fortaleza,1,2,2,0,3,0
+8410,1,14/04/2024,Vasco,Gremio,2,1,4,0,1,0
+8411,1,14/04/2024,Athletico-PR,Cuiaba,4,0,0,0,3,0
+8412,1,14/04/2024,Atletico-GO,Flamengo,1,2,5,2,3,0
+8413,1,14/04/2024,Corinthians,Atletico-MG,0,0,8,0,5,1
+8414,1,14/04/2024,Cruzeiro,Botafogo-RJ,3,2,4,0,3,1
+8415,1,14/04/2024,Vitoria,Palmeiras,0,1,3,0,5,0
+8416,2,16/04/2024,Bahia,Fluminense,2,1,4,0,5,0
+8417,2,17/04/2024,Bragantino,Vasco,2,1,2,0,1,0
+8418,2,17/04/2024,Gremio,Athletico-PR,2,0,1,0,3,0
+8419,2,17/04/2024,Fortaleza,Cruzeiro,1,1,2,0,2,1
+8420,2,17/04/2024,Palmeiras,Internacional,0,1,2,0,4,0
+8421,2,17/04/2024,Atletico-MG,Criciuma,1,1,2,0,4,0
+8422,2,17/04/2024,Juventude,Corinthians,2,0,2,1,1,0
+8423,2,17/04/2024,Flamengo,Sao Paulo,2,1,1,0,3,0
+8424,2,18/04/2024,Botafogo-RJ,Atletico-GO,1,0,3,0,4,0
+8425,2,05/06/2024,Cuiaba,Vitoria,0,0,3,0,4,0
+8426,3,20/04/2024,Fluminense,Vasco,2,1,4,0,5,0
+8427,3,20/04/2024,Bragantino,Corinthians,1,0,4,0,2,0
+8428,3,20/04/2024,Gremio,Cuiaba,1,0,4,0,2,0
+8429,3,20/04/2024,Atletico-MG,Cruzeiro,3,0,2,0,2,0
+8430,3,21/04/2024,Palmeiras,Flamengo,0,0,5,0,4,0
+8431,3,21/04/2024,Vitoria,Bahia,2,2,3,0,3,0
+8432,3,21/04/2024,Athletico-PR,Internacional,1,0,4,1,5,0
+8433,3,21/04/2024,Botafogo-RJ,Juventude,5,1,3,0,3,1
+8434,3,21/04/2024,Atletico-GO,Sao Paulo,0,3,4,2,0,0
+8435,3,24/07/2024,Criciuma,Fortaleza,1,1,0,0,1,0
+8436,4,27/04/2024,Vasco,Criciuma,0,4,1,0,0,0
+8437,4,27/04/2024,Cuiaba,Atletico-MG,0,3,4,0,4,1
+8438,4,27/04/2024,Bahia,Gremio,1,0,2,0,4,2
+8439,4,28/04/2024,Flamengo,Botafogo-RJ,0,2,1,0,4,0
+8440,4,28/04/2024,Corinthians,Fluminense,3,0,4,0,2,0
+8441,4,28/04/2024,Cruzeiro,Vitoria,3,1,2,0,0,0
+8442,4,28/04/2024,Fortaleza,Bragantino,1,1,1,0,1,0
+8443,4,28/04/2024,Juventude,Athletico-PR,1,1,2,0,2,0
+8444,4,28/04/2024,Internacional,Atletico-GO,1,1,0,0,4,0
+8445,4,29/04/2024,Sao Paulo,Palmeiras,0,0,4,0,3,0
+8446,5,04/05/2024,Fluminense,Atletico-MG,2,2,5,0,2,0
+8447,5,04/05/2024,Bragantino,Flamengo,1,1,2,0,2,0
+8448,5,04/05/2024,Corinthians,Fortaleza,0,0,1,0,7,0
+8449,5,05/05/2024,Athletico-PR,Vasco,1,0,1,0,0,1
+8450,5,05/05/2024,Vitoria,Sao Paulo,1,3,3,1,4,0
+8451,5,05/05/2024,Botafogo-RJ,Bahia,1,2,2,0,2,0
+8452,5,05/05/2024,Cuiaba,Palmeiras,0,2,2,0,3,0
+8453,5,05/06/2024,Juventude,Atletico-GO,1,0,2,1,4,0
+8454,5,28/08/2024,Cruzeiro,Internacional,0,0,2,0,7,1
+8455,5,25/09/2024,Gremio,Criciuma,1,2,2,0,5,0
+8456,6,11/05/2024,Flamengo,Corinthians,2,0,1,0,1,0
+8457,6,12/05/2024,Palmeiras,Athletico-PR,0,2,4,0,5,1
+8458,6,12/05/2024,Atletico-GO,Cruzeiro,0,1,1,0,2,0
+8459,6,12/05/2024,Fortaleza,Botafogo-RJ,1,1,4,0,6,0
+8460,6,12/05/2024,Vasco,Vitoria,2,1,5,0,2,1
+8461,6,12/05/2024,Bahia,Bragantino,1,0,2,0,3,0
+8462,6,13/05/2024,Sao Paulo,Fluminense,2,1,5,0,3,0
+8463,6,09/06/2024,Criciuma,Cuiaba,2,5,5,1,6,0
+8464,6,14/08/2024,Internacional,Juventude,2,1,2,0,4,0
+8465,6,09/10/2024,Atletico-MG,Gremio,2,1,4,0,3,0
+8466,7,01/06/2024,Gremio,Bragantino,0,2,4,0,2,0
+8467,7,01/06/2024,Vitoria,Atletico-GO,0,2,2,2,2,0
+8468,7,01/06/2024,Fluminense,Juventude,1,1,2,0,3,1
+8469,7,01/06/2024,Cuiaba,Internacional,0,1,4,0,4,0
+8470,7,01/06/2024,Corinthians,Botafogo-RJ,0,1,2,0,4,0
+8471,7,02/06/2024,Vasco,Flamengo,1,6,2,1,0,0
+8472,7,02/06/2024,Atletico-MG,Bahia,1,1,6,0,4,0
+8473,7,02/06/2024,Criciuma,Palmeiras,1,2,7,0,3,0
+8474,7,02/06/2024,Sao Paulo,Cruzeiro,2,0,2,0,2,1
+8475,7,02/06/2024,Fortaleza,Athletico-PR,1,0,3,0,4,0
+8476,8,11/06/2024,Atletico-GO,Corinthians,2,2,3,0,4,1
+8477,8,11/06/2024,Juventude,Vitoria,1,1,3,0,4,0
+8478,8,11/06/2024,Botafogo-RJ,Fluminense,1,0,3,0,3,0
+8479,8,11/06/2024,Bragantino,Atletico-MG,1,2,5,1,5,1
+8480,8,13/06/2024,Cruzeiro,Cuiaba,2,1,3,0,2,0
+8481,8,13/06/2024,Athletico-PR,Criciuma,3,1,0,0,1,0
+8482,8,13/06/2024,Internacional,Sao Paulo,0,0,5,0,4,0
+8483,8,13/06/2024,Flamengo,Gremio,2,1,2,0,4,0
+8484,8,13/06/2024,Bahia,Fortaleza,1,0,6,0,1,0
+8485,8,13/06/2024,Palmeiras,Vasco,2,0,1,0,2,0
+8486,9,15/06/2024,Bragantino,Juventude,2,1,4,1,4,0
+8487,9,15/06/2024,Fluminense,Atletico-GO,1,2,4,1,1,0
+8488,9,16/06/2024,Corinthians,Sao Paulo,2,2,3,1,5,0
+8489,9,16/06/2024,Vitoria,Internacional,2,1,1,0,5,0
+8490,9,16/06/2024,Athletico-PR,Flamengo,1,1,4,1,3,0
+8491,9,16/06/2024,Vasco,Cruzeiro,0,0,2,0,4,0
+8492,9,16/06/2024,Criciuma,Bahia,2,2,3,1,1,0
+8493,9,16/06/2024,Gremio,Botafogo-RJ,1,2,3,0,3,0
+8494,9,16/06/2024,Cuiaba,Fortaleza,5,0,1,0,3,2
+8495,9,17/06/2024,Atletico-MG,Palmeiras,0,4,4,2,3,0
+8496,10,19/06/2024,Botafogo-RJ,Athletico-PR,1,1,0,0,5,0
+8497,10,19/06/2024,Atletico-GO,Criciuma,1,2,1,1,1,0
+8498,10,19/06/2024,Sao Paulo,Cuiaba,0,1,2,0,3,0
+8499,10,19/06/2024,Juventude,Vasco,2,0,2,0,3,1
+8500,10,19/06/2024,Fortaleza,Gremio,1,0,3,0,4,1
+8501,10,19/06/2024,Cruzeiro,Fluminense,2,0,3,0,2,0
+8502,10,19/06/2024,Internacional,Corinthians,1,0,1,0,2,0
+8503,10,20/06/2024,Vitoria,Atletico-MG,4,2,2,0,2,0
+8504,10,20/06/2024,Flamengo,Bahia,2,1,1,0,1,0
+8505,10,20/06/2024,Palmeiras,Bragantino,2,1,0,0,2,0
+8506,11,22/06/2024,Criciuma,Botafogo-RJ,2,1,4,0,3,0
+8507,11,22/06/2024,Gremio,Internacional,0,1,3,0,2,0
+8508,11,22/06/2024,Cuiaba,Atletico-GO,0,0,3,0,1,0
+8509,11,22/06/2024,Vasco,Sao Paulo,4,1,3,0,1,0
+8510,11,23/06/2024,Bahia,Cruzeiro,4,1,0,0,3,1
+8511,11,23/06/2024,Athletico-PR,Corinthians,1,1,2,0,1,0
+8512,11,23/06/2024,Fluminense,Flamengo,0,1,3,1,3,0
+8513,11,23/06/2024,Bragantino,Vitoria,2,1,3,0,2,0
+8514,11,23/06/2024,Atletico-MG,Fortaleza,1,1,3,0,2,0
+8515,11,23/06/2024,Palmeiras,Juventude,3,1,2,0,3,0
+8516,12,26/06/2024,Botafogo-RJ,Bragantino,2,1,2,0,3,0
+8517,12,26/06/2024,Cruzeiro,Athletico-PR,2,0,2,0,2,0
+8518,12,26/06/2024,Atletico-GO,Gremio,1,1,7,0,4,0
+8519,12,26/06/2024,Corinthians,Cuiaba,1,1,3,0,4,0
+8520,12,26/06/2024,Juventude,Flamengo,2,1,2,0,1,0
+8521,12,26/06/2024,Bahia,Vasco,2,1,0,0,4,1
+8522,12,26/06/2024,Internacional,Atletico-MG,1,2,4,0,4,0
+8523,12,26/06/2024,Fortaleza,Palmeiras,3,0,2,0,2,0
+8524,12,27/06/2024,Fluminense,Vitoria,0,1,3,0,1,0
+8525,12,27/06/2024,Sao Paulo,Criciuma,2,1,2,0,4,0
+8526,13,29/06/2024,Vasco,Botafogo-RJ,1,1,4,0,5,0
+8527,13,29/06/2024,Cuiaba,Bragantino,1,1,4,1,2,0
+8528,13,30/06/2024,Atletico-MG,Atletico-GO,1,1,0,0,1,0
+8529,13,30/06/2024,Gremio,Fluminense,1,0,2,0,2,1
+8530,13,30/06/2024,Sao Paulo,Bahia,3,1,4,0,1,0
+8531,13,30/06/2024,Fortaleza,Juventude,2,1,2,0,0,0
+8532,13,30/06/2024,Criciuma,Internacional,1,1,2,0,3,0
+8533,13,30/06/2024,Vitoria,Athletico-PR,0,1,3,0,2,0
+8534,13,30/06/2024,Flamengo,Cruzeiro,2,1,1,0,3,0
+8535,13,01/07/2024,Palmeiras,Corinthians,2,0,3,1,4,0
+8536,14,03/07/2024,Cuiaba,Botafogo-RJ,1,2,4,0,1,0
+8537,14,03/07/2024,Criciuma,Cruzeiro,1,0,3,1,2,0
+8538,14,03/07/2024,Vasco,Fortaleza,2,0,4,0,3,1
+8539,14,03/07/2024,Athletico-PR,Sao Paulo,1,2,1,1,3,0
+8540,14,03/07/2024,Atletico-MG,Flamengo,2,4,3,1,2,0
+8541,14,03/07/2024,Bragantino,Atletico-GO,3,1,2,0,3,0
+8542,14,04/07/2024,Gremio,Palmeiras,2,2,2,0,3,0
+8543,14,04/07/2024,Bahia,Juventude,2,0,0,0,4,0
+8544,14,04/07/2024,Fluminense,Internacional,1,1,6,0,5,0
+8545,14,04/07/2024,Corinthians,Vitoria,3,2,4,0,3,0
+8546,15,06/07/2024,Sao Paulo,Bragantino,2,0,2,0,2,0
+8547,15,06/07/2024,Flamengo,Cuiaba,1,1,1,0,3,0
+8548,15,07/07/2024,Fortaleza,Fluminense,1,0,1,0,2,0
+8549,15,07/07/2024,Juventude,Gremio,3,0,1,0,3,0
+8550,15,07/07/2024,Cruzeiro,Corinthians,3,0,2,0,1,0
+8551,15,07/07/2024,Internacional,Vasco,1,2,2,0,2,0
+8552,15,07/07/2024,Vitoria,Criciuma,2,1,1,0,2,0
+8553,15,07/07/2024,Atletico-GO,Athletico-PR,1,2,1,1,3,0
+8554,15,07/07/2024,Palmeiras,Bahia,2,0,1,0,1,0
+8555,15,07/07/2024,Botafogo-RJ,Atletico-MG,3,0,2,0,1,1
+8556,16,10/07/2024,Gremio,Cruzeiro,0,2,1,1,1,0
+8557,16,10/07/2024,Vasco,Corinthians,2,0,3,0,5,0
+8558,16,10/07/2024,Athletico-PR,Bahia,1,3,2,0,4,0
+8559,16,11/07/2024,Palmeiras,Atletico-GO,3,1,2,0,2,0
+8560,16,11/07/2024,Criciuma,Fluminense,1,1,2,0,1,0
+8561,16,11/07/2024,Flamengo,Fortaleza,1,2,1,0,1,0
+8562,16,11/07/2024,Atletico-MG,Sao Paulo,2,1,2,0,1,1
+8563,16,11/07/2024,Vitoria,Botafogo-RJ,0,1,2,0,3,0
+8564,16,05/09/2024,Cuiaba,Juventude,0,0,3,0,1,0
+8565,16,25/09/2024,Bragantino,Internacional,2,2,3,0,2,0
+8566,17,13/07/2024,Bahia,Cuiaba,1,2,2,0,3,0
+8567,17,13/07/2024,Cruzeiro,Bragantino,2,1,2,0,2,0
+8568,17,16/07/2024,Juventude,Atletico-MG,1,1,2,0,1,0
+8569,17,16/07/2024,Corinthians,Criciuma,2,1,1,0,0,0
+8570,17,17/07/2024,Atletico-GO,Vasco,0,1,2,0,3,0
+8571,17,17/07/2024,Sao Paulo,Gremio,1,0,5,1,3,0
+8572,17,17/07/2024,Botafogo-RJ,Palmeiras,1,0,2,0,0,0
+8573,17,17/07/2024,Fortaleza,Vitoria,3,1,4,0,3,0
+8574,17,22/10/2024,Fluminense,Athletico-PR,1,0,3,0,4,0
+8575,17,30/10/2024,Internacional,Flamengo,1,1,1,0,4,0
+8576,18,20/07/2024,Flamengo,Criciuma,2,1,4,0,8,1
+8577,18,20/07/2024,Botafogo-RJ,Internacional,1,0,4,0,2,0
+8578,18,20/07/2024,Palmeiras,Cruzeiro,2,0,4,0,4,0
+8579,18,21/07/2024,Gremio,Vitoria,2,0,1,0,7,0
+8580,18,21/07/2024,Atletico-MG,Vasco,2,0,1,0,1,0
+8581,18,21/07/2024,Bahia,Corinthians,0,1,4,0,4,0
+8582,18,21/07/2024,Bragantino,Athletico-PR,1,0,2,1,7,0
+8583,18,21/07/2024,Juventude,Sao Paulo,0,0,4,0,2,0
+8584,18,21/07/2024,Fortaleza,Atletico-GO,3,1,4,1,3,1
+8585,18,21/07/2024,Cuiaba,Fluminense,0,1,1,0,2,1
+8586,19,24/07/2024,Cruzeiro,Juventude,2,0,3,0,4,1
+8587,19,24/07/2024,Sao Paulo,Botafogo-RJ,2,2,4,0,3,0
+8588,19,24/07/2024,Vitoria,Flamengo,1,2,1,0,1,0
+8589,19,24/07/2024,Atletico-GO,Bahia,1,1,4,3,4,0
+8590,19,24/07/2024,Fluminense,Palmeiras,1,0,2,0,3,0
+8591,19,25/07/2024,Corinthians,Gremio,2,2,1,0,2,0
+8592,19,28/08/2024,Criciuma,Bragantino,1,0,3,0,5,0
+8593,19,11/09/2024,Internacional,Fortaleza,2,1,2,0,5,1
+8594,19,24/10/2024,Vasco,Cuiaba,1,0,2,0,1,0
+8595,19,16/11/2024,Athletico-PR,Atletico-MG,1,0,2,0,2,0
+8596,20,27/07/2024,Palmeiras,Vitoria,0,2,2,0,6,1
+8597,20,27/07/2024,Juventude,Criciuma,1,2,1,0,2,0
+8598,20,27/07/2024,Bahia,Internacional,1,1,1,0,3,0
+8599,20,27/07/2024,Fortaleza,Sao Paulo,1,0,3,1,4,0
+8600,20,27/07/2024,Botafogo-RJ,Cruzeiro,0,3,2,0,4,0
+8601,20,28/07/2024,Bragantino,Fluminense,0,1,1,0,2,0
+8602,20,28/07/2024,Flamengo,Atletico-GO,2,0,3,0,2,0
+8603,20,28/07/2024,Cuiaba,Athletico-PR,1,2,0,0,2,0
+8604,20,28/07/2024,Gremio,Vasco,1,0,3,0,4,0
+8605,20,28/07/2024,Atletico-MG,Corinthians,2,1,2,1,3,0
+8606,21,03/08/2024,Vitoria,Cuiaba,1,0,3,0,3,0
+8607,21,03/08/2024,Vasco,Bragantino,2,2,4,0,1,0
+8608,21,03/08/2024,Criciuma,Atletico-MG,2,1,1,0,2,0
+8609,21,03/08/2024,Atletico-GO,Botafogo-RJ,1,4,3,1,3,1
+8610,21,03/08/2024,Sao Paulo,Flamengo,1,0,1,0,3,0
+8611,21,04/08/2024,Corinthians,Juventude,1,1,2,0,6,3
+8612,21,04/08/2024,Fluminense,Bahia,1,0,3,0,2,0
+8613,21,04/08/2024,Athletico-PR,Gremio,0,2,2,0,0,0
+8614,21,04/08/2024,Internacional,Palmeiras,1,1,2,0,0,0
+8615,21,05/08/2024,Cruzeiro,Fortaleza,1,2,4,0,4,0
+8616,22,10/08/2024,Fortaleza,Criciuma,1,0,2,0,4,0
+8617,22,10/08/2024,Cuiaba,Gremio,1,3,1,0,2,0
+8618,22,10/08/2024,Cruzeiro,Atletico-MG,0,0,3,0,1,0
+8619,22,10/08/2024,Corinthians,Bragantino,1,1,4,0,6,0
+8620,22,10/08/2024,Vasco,Fluminense,2,0,3,0,3,0
+8621,22,11/08/2024,Juventude,Botafogo-RJ,3,2,3,0,5,0
+8622,22,11/08/2024,Bahia,Vitoria,2,0,3,0,4,0
+8623,22,11/08/2024,Sao Paulo,Atletico-GO,1,0,1,0,2,0
+8624,22,11/08/2024,Flamengo,Palmeiras,1,1,1,0,3,1
+8625,22,11/08/2024,Internacional,Athletico-PR,2,2,1,0,2,0
+8626,23,17/08/2024,Gremio,Bahia,0,2,3,0,1,0
+8627,23,17/08/2024,Atletico-MG,Cuiaba,1,1,3,0,6,0
+8628,23,17/08/2024,Bragantino,Fortaleza,1,2,4,0,4,0
+8629,23,17/08/2024,Fluminense,Corinthians,0,0,2,0,2,0
+8630,23,18/08/2024,Atletico-GO,Internacional,1,0,3,0,0,0
+8631,23,18/08/2024,Criciuma,Vasco,2,2,3,0,2,0
+8632,23,18/08/2024,Palmeiras,Sao Paulo,2,1,4,1,2,2
+8633,23,18/08/2024,Athletico-PR,Juventude,1,2,4,0,2,0
+8634,23,18/08/2024,Botafogo-RJ,Flamengo,4,1,4,0,2,0
+8635,23,19/08/2024,Vitoria,Cruzeiro,2,2,1,1,3,0
+8636,24,24/08/2024,Atletico-GO,Juventude,2,1,4,1,5,1
+8637,24,24/08/2024,Palmeiras,Cuiaba,5,0,1,0,1,0
+8638,24,24/08/2024,Atletico-MG,Fluminense,0,2,5,0,3,0
+8639,24,25/08/2024,Bahia,Botafogo-RJ,0,0,4,0,4,0
+8640,24,25/08/2024,Criciuma,Gremio,0,1,2,0,1,0
+8641,24,25/08/2024,Fortaleza,Corinthians,1,0,3,0,3,0
+8642,24,25/08/2024,Sao Paulo,Vitoria,2,1,0,0,2,0
+8643,24,25/08/2024,Internacional,Cruzeiro,1,0,3,0,2,0
+8644,24,25/08/2024,Flamengo,Bragantino,2,1,1,0,1,0
+8645,24,26/08/2024,Vasco,Athletico-PR,2,1,1,0,2,1
+8646,25,31/08/2024,Cuiaba,Criciuma,2,1,4,0,0,0
+8647,25,31/08/2024,Botafogo-RJ,Fortaleza,2,0,3,0,4,0
+8648,25,01/09/2024,Gremio,Atletico-MG,2,3,2,1,3,0
+8649,25,01/09/2024,Cruzeiro,Atletico-GO,3,1,2,0,5,0
+8650,25,01/09/2024,Corinthians,Flamengo,2,1,5,2,4,1
+8651,25,01/09/2024,Bragantino,Bahia,2,1,2,0,3,0
+8652,25,01/09/2024,Fluminense,Sao Paulo,2,0,4,0,4,0
+8653,25,01/09/2024,Athletico-PR,Palmeiras,0,2,2,0,1,0
+8654,25,01/09/2024,Juventude,Internacional,1,3,1,1,2,0
+8655,25,01/09/2024,Vitoria,Vasco,0,1,3,0,3,0
+8656,26,14/09/2024,Atletico-GO,Vitoria,0,2,3,0,6,0
+8657,26,14/09/2024,Athletico-PR,Fortaleza,1,1,2,0,2,0
+8658,26,14/09/2024,Botafogo-RJ,Corinthians,2,1,1,0,3,0
+8659,26,15/09/2024,Bragantino,Gremio,2,2,5,0,1,0
+8660,26,15/09/2024,Palmeiras,Criciuma,5,0,0,1,3,0
+8661,26,15/09/2024,Juventude,Fluminense,2,1,5,0,4,0
+8662,26,15/09/2024,Bahia,Atletico-MG,3,0,1,0,3,0
+8663,26,15/09/2024,Flamengo,Vasco,1,1,0,0,1,0
+8664,26,15/09/2024,Cruzeiro,Sao Paulo,0,1,4,0,3,0
+8665,26,16/09/2024,Internacional,Cuiaba,3,0,1,0,2,0
+8666,27,21/09/2024,Corinthians,Atletico-GO,3,0,3,0,4,0
+8667,27,21/09/2024,Vitoria,Juventude,1,0,3,0,4,0
+8668,27,21/09/2024,Fluminense,Botafogo-RJ,0,1,1,0,1,0
+8669,27,21/09/2024,Fortaleza,Bahia,4,1,2,1,1,0
+8670,27,22/09/2024,Atletico-MG,Bragantino,3,0,2,0,3,0
+8671,27,22/09/2024,Vasco,Palmeiras,0,1,1,0,3,0
+8672,27,22/09/2024,Gremio,Flamengo,3,2,1,0,0,1
+8673,27,22/09/2024,Cuiaba,Cruzeiro,0,0,0,0,1,1
+8674,27,22/09/2024,Sao Paulo,Internacional,1,3,5,0,1,0
+8675,27,22/09/2024,Criciuma,Athletico-PR,0,0,2,0,2,0
+8676,28,28/09/2024,Palmeiras,Atletico-MG,2,1,2,0,2,0
+8677,28,28/09/2024,Botafogo-RJ,Gremio,0,0,4,0,3,1
+8678,28,29/09/2024,Juventude,Bragantino,1,1,1,0,6,0
+8679,28,29/09/2024,Sao Paulo,Corinthians,3,1,6,0,5,2
+8680,28,29/09/2024,Fortaleza,Cuiaba,1,0,2,0,4,0
+8681,28,29/09/2024,Atletico-GO,Fluminense,1,0,1,0,2,1
+8682,28,29/09/2024,Cruzeiro,Vasco,1,1,0,0,3,1
+8683,28,29/09/2024,Internacional,Vitoria,3,1,3,0,1,0
+8684,28,29/09/2024,Bahia,Criciuma,1,0,1,0,2,0
+8685,28,29/09/2024,Flamengo,Athletico-PR,1,0,2,0,2,0
+8686,29,03/10/2024,Criciuma,Atletico-GO,2,0,1,0,4,0
+8687,29,03/10/2024,Fluminense,Cruzeiro,1,0,8,0,3,0
+8688,29,04/10/2024,Gremio,Fortaleza,3,1,2,1,3,1
+8689,29,05/10/2024,Athletico-PR,Botafogo-RJ,0,1,2,0,4,0
+8690,29,05/10/2024,Atletico-MG,Vitoria,2,2,1,1,0,0
+8691,29,05/10/2024,Bragantino,Palmeiras,0,0,4,1,3,1
+8692,29,05/10/2024,Bahia,Flamengo,0,2,5,1,4,0
+8693,29,05/10/2024,Cuiaba,Sao Paulo,2,0,2,0,2,0
+8694,29,05/10/2024,Corinthians,Internacional,2,2,6,0,4,0
+8695,29,05/10/2024,Vasco,Juventude,1,1,1,1,3,0
+8696,30,16/10/2024,Sao Paulo,Vasco,3,0,1,0,0,0
+8697,30,16/10/2024,Fortaleza,Atletico-MG,1,1,2,2,3,0
+8698,30,17/10/2024,Corinthians,Athletico-PR,5,2,4,0,3,0
+8699,30,17/10/2024,Flamengo,Fluminense,0,2,1,0,3,0
+8700,30,18/10/2024,Atletico-GO,Cuiaba,0,0,2,0,3,0
+8701,30,18/10/2024,Botafogo-RJ,Criciuma,1,1,1,0,2,0
+8702,30,18/10/2024,Cruzeiro,Bahia,1,1,1,0,2,0
+8703,30,19/10/2024,Internacional,Gremio,1,0,1,0,3,0
+8704,30,19/10/2024,Vitoria,Bragantino,1,0,2,0,1,0
+8705,30,20/10/2024,Juventude,Palmeiras,3,5,2,0,5,0
+8706,31,26/10/2024,Palmeiras,Fortaleza,2,2,1,0,5,0
+8707,31,26/10/2024,Flamengo,Juventude,4,2,3,0,4,1
+8708,31,26/10/2024,Gremio,Atletico-GO,3,1,2,0,5,0
+8709,31,26/10/2024,Vitoria,Fluminense,2,1,4,0,2,0
+8710,31,26/10/2024,Athletico-PR,Cruzeiro,3,0,0,0,3,1
+8711,31,26/10/2024,Bragantino,Botafogo-RJ,0,1,1,0,1,0
+8712,31,26/10/2024,Atletico-MG,Internacional,1,3,5,1,2,0
+8713,31,26/10/2024,Criciuma,Sao Paulo,1,1,2,0,0,0
+8714,31,28/10/2024,Cuiaba,Corinthians,0,1,5,0,2,0
+8715,31,28/10/2024,Vasco,Bahia,3,2,3,0,2,0
+8716,32,01/11/2024,Fluminense,Gremio,2,2,6,1,4,0
+8717,32,02/11/2024,Bragantino,Cuiaba,0,0,1,0,3,0
+8718,32,02/11/2024,Juventude,Fortaleza,0,3,3,0,2,0
+8719,32,02/11/2024,Athletico-PR,Vitoria,1,2,1,0,4,0
+8720,32,04/11/2024,Corinthians,Palmeiras,2,0,2,0,3,0
+8721,32,05/11/2024,Bahia,Sao Paulo,0,3,3,0,2,0
+8722,32,05/11/2024,Internacional,Criciuma,2,0,1,0,2,1
+8723,32,05/11/2024,Botafogo-RJ,Vasco,3,0,0,0,2,1
+8724,32,06/11/2024,Cruzeiro,Flamengo,0,1,2,0,6,1
+8725,32,06/11/2024,Atletico-GO,Atletico-MG,1,0,2,0,2,0
+8726,33,08/11/2024,Internacional,Fluminense,2,0,3,0,1,0
+8727,33,08/11/2024,Palmeiras,Gremio,1,0,5,0,3,0
+8728,33,09/11/2024,Vitoria,Corinthians,1,2,4,0,2,0
+8729,33,09/11/2024,Botafogo-RJ,Cuiaba,0,0,0,0,6,0
+8730,33,09/11/2024,Cruzeiro,Criciuma,2,1,4,0,4,0
+8731,33,09/11/2024,Juventude,Bahia,2,1,3,0,1,0
+8732,33,09/11/2024,Fortaleza,Vasco,3,0,1,0,1,0
+8733,33,09/11/2024,Atletico-GO,Bragantino,0,0,3,0,2,0
+8734,33,09/11/2024,Sao Paulo,Athletico-PR,2,1,2,0,5,0
+8735,33,13/11/2024,Flamengo,Atletico-MG,0,0,1,0,1,0
+8736,34,20/11/2024,Corinthians,Cruzeiro,2,1,3,0,3,0
+8737,34,20/11/2024,Bragantino,Sao Paulo,1,1,3,0,2,0
+8738,34,20/11/2024,Athletico-PR,Atletico-GO,2,0,1,1,2,0
+8739,34,20/11/2024,Criciuma,Vitoria,0,1,1,1,3,0
+8740,34,20/11/2024,Bahia,Palmeiras,1,2,1,0,1,0
+8741,34,20/11/2024,Gremio,Juventude,2,2,3,0,5,0
+8742,34,20/11/2024,Cuiaba,Flamengo,1,2,1,0,2,0
+8743,34,20/11/2024,Atletico-MG,Botafogo-RJ,0,0,6,1,1,2
+8744,34,21/11/2024,Vasco,Internacional,0,1,1,0,0,0
+8745,34,22/11/2024,Fluminense,Fortaleza,2,2,1,0,3,0
+8746,35,23/11/2024,Juventude,Cuiaba,1,1,0,0,3,0
+8747,35,23/11/2024,Botafogo-RJ,Vitoria,1,1,3,1,4,0
+8748,35,23/11/2024,Atletico-GO,Palmeiras,0,1,3,0,2,0
+8749,35,23/11/2024,Sao Paulo,Atletico-MG,2,2,3,0,4,1
+8750,35,24/11/2024,Corinthians,Vasco,3,1,1,0,4,0
+8751,35,24/11/2024,Internacional,Bragantino,4,1,2,0,2,0
+8752,35,24/11/2024,Bahia,Athletico-PR,1,1,1,0,2,0
+8753,35,26/11/2024,Fluminense,Criciuma,0,0,1,0,2,0
+8754,35,26/11/2024,Fortaleza,Flamengo,0,0,2,0,3,1
+8755,35,27/11/2024,Cruzeiro,Gremio,1,1,2,0,1,0
+8756,36,26/11/2024,Palmeiras,Botafogo-RJ,1,3,2,1,4,0
+8757,36,26/11/2024,Atletico-MG,Juventude,2,3,1,0,0,0
+8758,36,30/11/2024,Criciuma,Corinthians,2,4,2,0,3,0
+8759,36,30/11/2024,Cuiaba,Bahia,1,2,4,0,1,0
+8760,36,30/11/2024,Vasco,Atletico-GO,2,2,2,0,2,1
+8761,36,01/12/2024,Gremio,Sao Paulo,2,1,1,0,1,0
+8762,36,01/12/2024,Flamengo,Internacional,3,2,2,0,2,0
+8763,36,01/12/2024,Bragantino,Cruzeiro,1,1,2,0,2,0
+8764,36,01/12/2024,Athletico-PR,Fluminense,1,1,1,1,2,1
+8765,36,01/12/2024,Vitoria,Fortaleza,2,0,4,0,3,0
+8766,37,03/12/2024,Corinthians,Bahia,3,0,2,0,4,0
+8767,37,04/12/2024,Vasco,Atletico-MG,2,0,4,0,3,0
+8768,37,04/12/2024,Vitoria,Gremio,1,1,1,0,2,0
+8769,37,04/12/2024,Criciuma,Flamengo,0,3,1,0,0,0
+8770,37,04/12/2024,Sao Paulo,Juventude,1,2,0,0,2,0
+8771,37,04/12/2024,Atletico-GO,Fortaleza,3,1,4,0,3,0
+8772,37,04/12/2024,Internacional,Botafogo-RJ,0,1,5,0,2,0
+8773,37,04/12/2024,Cruzeiro,Palmeiras,1,2,3,0,1,0
+8774,37,05/12/2024,Fluminense,Cuiaba,1,0,3,0,4,0
+8775,37,05/12/2024,Athletico-PR,Bragantino,1,2,1,0,5,0
+8776,38,08/12/2024,Fortaleza,Internacional,3,0,1,0,2,0
+8777,38,08/12/2024,Juventude,Cruzeiro,0,1,2,2,3,1
+8778,38,08/12/2024,Bahia,Atletico-GO,2,0,4,0,1,0
+8779,38,08/12/2024,Flamengo,Vitoria,2,2,0,0,2,0
+8780,38,08/12/2024,Bragantino,Criciuma,5,1,1,0,3,0
+8781,38,08/12/2024,Atletico-MG,Athletico-PR,1,0,3,0,3,0
+8782,38,08/12/2024,Botafogo-RJ,Sao Paulo,2,1,0,0,0,0
+8783,38,08/12/2024,Cuiaba,Vasco,1,2,0,0,1,0
+8784,38,08/12/2024,Palmeiras,Fluminense,0,1,2,0,5,0
+8785,38,08/12/2024,Gremio,Corinthians,0,3,2,1,3,1
