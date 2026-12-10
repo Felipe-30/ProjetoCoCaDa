@@ -6,11 +6,6 @@ def construir_matriz_modelo_simples(
     df_partidas: pd.DataFrame,
     clubes: list[str],
 ) -> np.ndarray:
-    """
-    Modelo 1 (Simples):
-    - Apenas vitorias geram aresta direcionada Perdedor -> Vencedor com peso 1.0.
-    - Empates sao ignorados.
-    """
     indice_por_clube = {clube: idx for idx, clube in enumerate(clubes)}
     num_clubes = len(clubes)
     matriz_adj = np.zeros((num_clubes, num_clubes), dtype=np.float64)
@@ -43,13 +38,6 @@ def construir_matriz_modelo_elaborado(
     penalidade_amarelo: float = 0.02,
     penalidade_vermelho: float = 0.08,
 ) -> np.ndarray:
-    """
-    Modelo 2 (Elaborado):
-    - Pondera margem de gols via escala logaritmica: 1 + peso_gols * ln(1 + delta_gols).
-    - Aplica multiplicador para resultados conquistados como visitante.
-    - Modela empates como transferencia bidirecional leve (valorizando o empate fora).
-    - Aplica ajuste disciplinar baseado em cartoes amarelos e vermelhos.
-    """
     indice_por_clube = {clube: idx for idx, clube in enumerate(clubes)}
     num_clubes = len(clubes)
     matriz_adj = np.zeros((num_clubes, num_clubes), dtype=np.float64)
