@@ -1,4 +1,4 @@
-ID,rodata,data,mandante,visitante,mandante_Placar,visitante_Placar,amarelos_mandante,vermelhos_mandante,amarelos_visitante,vermelhos_visitante
+id_partida,rodada,data,mandante,visitante,gols_mandante,gols_visitante,amarelos_mandante,vermelhos_mandante,amarelos_visitante,vermelhos_visitante
 8406,1,13/04/2024,Internacional,Bahia,2,1,5,0,3,0
 8407,1,13/04/2024,Criciuma,Juventude,1,1,4,0,6,0
 8408,1,13/04/2024,Fluminense,Bragantino,2,2,3,0,4,0
