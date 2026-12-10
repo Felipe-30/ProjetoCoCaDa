@@ -252,17 +252,18 @@ def _inicializar_estatisticas_clubes (clubes: list[str]) -> dict[str, dict]:
   for clube in clubes:
 
     estatisticas[clube] = {
+
       "Clube": clube,
-      "Pts":   0,
-      "J":     0,
-      "V":     0,
-      "E":     0,
-      "D":     0,
-      "GP":    0,
-      "GC":    0,
-      "SG":    0,
-      "CA":    0,
-      "CV":    0,
+      "Pts": 0,
+      "J":   0,
+      "V":   0,
+      "E":   0,
+      "D":   0,
+      "GP":  0,
+      "GC":  0,
+      "SG":  0,
+      "CA":  0,
+      "CV":  0,
     }
 
   return estatisticas
