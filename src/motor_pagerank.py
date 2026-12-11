@@ -6,17 +6,17 @@ TOLERANCIA_PADRAO          = 1e-10
 MAX_ITERACOES_PADRAO       = 1000
 
 
-# Calcula o vetor estacionário do PageRank via Método das Potências:
+# Calcula o vetor estacionário do PageRank via Metodo das Potências:
 # 1. Valida se a matriz de adjacência é quadrada e possui apenas pesos não negativos.
 # 2. Constrói a matriz estocástica de transição por colunas tratando nós sumidouros.
 # 3. Inicializa o vetor uniforme de rank e o vetor base de teleporte.
 # 4. Executa as iterações até que o erro L1 fique abaixo da tolerância de convergência.
 def calcular_pagerank_metodo_potencias (
 
-        matriz_adjacencia:   np.ndarray,
-        fator_amortecimento: float = FATOR_AMORTECIMENTO_PADRAO,
-        tolerancia:          float = TOLERANCIA_PADRAO,
-        max_iteracoes:       int   = MAX_ITERACOES_PADRAO,
+    matriz_adjacencia:   np.ndarray,
+    fator_amortecimento: float = FATOR_AMORTECIMENTO_PADRAO,
+    tolerancia:          float = TOLERANCIA_PADRAO,
+    max_iteracoes:       int   = MAX_ITERACOES_PADRAO,
 
 ) -> tuple[np.ndarray, int, list[float], np.ndarray]:
 
