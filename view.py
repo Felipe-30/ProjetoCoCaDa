@@ -450,6 +450,7 @@ def renderizar_barra_lateral():
         value     = round (st.session_state["peso_gols"] * 100),
         step      = 5,
         format    = "%d%%",
+        key       = "slider_pct_gols",
         help      = "Peso aplicado à diferença de gols em cada partida.",
       )
 
@@ -460,6 +461,7 @@ def renderizar_barra_lateral():
         value     = round ((st.session_state["multiplicador_visitante"] - 1.0) * 100),
         step      = 5,
         format    = "+%d%%",
+        key       = "slider_pct_visitante",
         help      = "Acréscimo percentual aplicado aos resultados conquistados fora de casa.",
       )
 
@@ -470,6 +472,7 @@ def renderizar_barra_lateral():
         value     = round (st.session_state["peso_empate"] * 100),
         step      = 5,
         format    = "%d%%",
+        key       = "slider_pct_empate",
         help      = "Fração do peso de uma vitória atribuída aos empates.",
       )
 
@@ -480,6 +483,7 @@ def renderizar_barra_lateral():
         value     = round (st.session_state["penalidade_amarelo"] * 100),
         step      = 1,
         format    = "-%d%%",
+        key       = "slider_pct_amarelo",
         help      = "Redução percentual no peso do jogo para cada cartão amarelo recebido.",
       )
 
@@ -490,6 +494,7 @@ def renderizar_barra_lateral():
         value     = round (st.session_state["penalidade_vermelho"] * 100),
         step      = 2,
         format    = "-%d%%",
+        key       = "slider_pct_vermelho",
         help      = "Redução percentual no peso do jogo para cada cartão vermelho recebido.",
       )
 
@@ -512,6 +517,18 @@ def renderizar_barra_lateral():
       for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items():
 
         st.session_state[chave] = valor_padrao
+
+      chaves_sliders = [
+        "slider_pct_gols",
+        "slider_pct_visitante",
+        "slider_pct_empate",
+        "slider_pct_amarelo",
+        "slider_pct_vermelho",
+      ]
+
+      for chave_slider in chaves_sliders:
+
+        st.session_state.pop (chave_slider, None)
 
       st.rerun()
 
