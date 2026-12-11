@@ -120,21 +120,85 @@ def obter_dados_campeonato () -> pd.DataFrame:
   return partidas.replace ("Botafogo-RJ", "Botafogo")
 
 
+# Localiza o nome real de uma coluna no DataFrame sem depender de maiúsculas ou convenção única:
+# 1. Tenta correspondência exata em minúsculas contra uma lista de nomes esperados.
+# 2. Caso não encontre, procura uma coluna que combine o papel do clube com termos de placar.
+def buscar_coluna_existente (
+
+        colunas:       pd.Index,
+        nomes_exatos:  list[str],
+        termo_papel:   str | None = None,
+        termos_placar: tuple[str, ...] = ("gol", "placar"),
+
+) -> str | None:
+
+  # 1. Tenta correspondência exata em minúsculas contra uma lista de nomes esperados.
+  mapa_minusculas = {coluna.lower (): coluna for coluna in colunas}
+
+  for candidato in nomes_exatos:
+
+    if candidato.lower () in mapa_minusculas:
+
+      return mapa_minusculas[candidato.lower ()]
+
+  # 2. Caso não encontre, procura uma coluna que combine o papel do clube com termos de placar.
+  if termo_papel is not None:
+
+    for coluna in colunas:
+
+      nome_baixo = coluna.lower ()
+
+      if termo_papel in nome_baixo and any (termo in nome_baixo for termo in termos_placar):
+
+        return coluna
+
+  return None
+
+
 # Calcula o total de vitórias fora de casa de cada clube a partir da base de partidas:
-# 1. Identifica as colunas de visitante e placares na tabela tratada.
+# 1. Identifica dinamicamente as colunas de visitante, gols ou vencedor na tabela tratada.
 # 2. Contabiliza as vitórias como visitante para cada clube participante.
 @st.cache_data
 def obter_vitorias_como_visitante (partidas: pd.DataFrame) -> pd.DataFrame:
 
-  # 1. Identifica as colunas de visitante e placares na tabela tratada.
-  col_visitante = "Visitante" if "Visitante" in partidas.columns else "visitante"
-  col_gols_mand = "Gols_Mandante" if "Gols_Mandante" in partidas.columns else "mandante_Placar"
-  col_gols_vis  = "Gols_Visitante" if "Gols_Visitante" in partidas.columns else "visitante_Placar"
+  # 1. Identifica dinamicamente as colunas de visitante, gols ou vencedor na tabela tratada.
+  colunas       = partidas.columns
+  col_visitante = buscar_coluna_existente (
+    colunas,
+    ["visitante", "clube_visitante", "time_visitante"],
+  )
+  col_gols_mand = buscar_coluna_existente (
+    colunas,
+    ["gols_mandante", "mandante_placar", "placar_mandante", "mandante_gols", "gols_casa"],
+    termo_papel = "mand",
+  )
+  col_gols_vis  = buscar_coluna_existente (
+    colunas,
+    ["gols_visitante", "visitante_placar", "placar_visitante", "visitante_gols", "gols_fora"],
+    termo_papel = "vis",
+  )
+  col_vencedor  = buscar_coluna_existente (colunas, ["vencedor", "ganhador"])
+
+  if col_visitante is None:
+
+    return pd.DataFrame (columns = ["Clube", "Vit_Fora"])
 
   # 2. Contabiliza as vitórias como visitante para cada clube participante.
-  clubes_unicos    = sorted (partidas[col_visitante].unique ())
-  vitorias_fora_df = partidas[partidas[col_gols_vis] > partidas[col_gols_mand]]
-  contagem_fora    = vitorias_fora_df[col_visitante].value_counts ()
+  clubes_unicos = sorted (partidas[col_visitante].unique ())
+
+  if col_gols_mand is not None and col_gols_vis is not None:
+
+    vitorias_fora_df = partidas[partidas[col_gols_vis] > partidas[col_gols_mand]]
+
+  elif col_vencedor is not None:
+
+    vitorias_fora_df = partidas[partidas[col_vencedor] == partidas[col_visitante]]
+
+  else:
+
+    return pd.DataFrame (columns = ["Clube", "Vit_Fora"])
+
+  contagem_fora = vitorias_fora_df[col_visitante].value_counts ()
 
   return pd.DataFrame ({
     "Clube":    clubes_unicos,
@@ -584,7 +648,7 @@ def renderizar_aba_evolucao_rodada (
 
 # Renderiza a aba comparativa entre Modelo 1 e Modelo 2 com deslocamento e força competitiva:
 # 1. Exibe o gráfico horizontal completo dos 20 clubes sem truncamento de eixos.
-# 2. Exibe as tabelas de maiores altas e quedas com todos os critérios de ponderação.
+# 2. Exibe as tabelas de maiores altas e quedas com todos os critérios disponíveis.
 # 3. Plota o gráfico de barras agrupadas comparando a Força PageRank (%) dos dois modelos.
 def renderizar_aba_diferencas (comparativo: pd.DataFrame, partidas: pd.DataFrame) -> None:
 
@@ -619,7 +683,7 @@ def renderizar_aba_diferencas (comparativo: pd.DataFrame, partidas: pd.DataFrame
   grafico_delta.update_yaxes (dtick = 1)
   st.plotly_chart (grafico_delta, use_container_width = True)
 
-  # 2. Exibe as tabelas de maiores altas e quedas com todos os critérios de ponderação.
+  # 2. Exibe as tabelas de maiores altas e quedas com todos os critérios disponíveis.
   colunas_resumo = [
     "Clube",
     "Pos_M1_Simples",
@@ -643,10 +707,15 @@ def renderizar_aba_diferencas (comparativo: pd.DataFrame, partidas: pd.DataFrame
     "CV":               "Vermelhos",
   }
 
+  colunas_disponiveis = [
+    coluna for coluna in colunas_resumo
+    if coluna in comparativo_enriquecido.columns
+  ]
+
   st.markdown ("**Maiores altas no Modelo 2 (saldo, vitórias fora, empates e disciplina):**")
   altas = (
     comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = False)
-    .head (5)[colunas_resumo]
+    .head (5)[colunas_disponiveis]
     .rename (columns = mapa_colunas_resumo)
   )
   st.dataframe (
@@ -660,7 +729,7 @@ def renderizar_aba_diferencas (comparativo: pd.DataFrame, partidas: pd.DataFrame
   st.markdown ("**Maiores quedas no Modelo 2 (perda de peso relativo):**")
   quedas = (
     comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = True)
-    .head (5)[colunas_resumo]
+    .head (5)[colunas_disponiveis]
     .rename (columns = mapa_colunas_resumo)
   )
   st.dataframe (
