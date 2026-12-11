@@ -72,20 +72,6 @@ def inicializar_parametros_modelo_2() -> None:
       st.session_state[chave] = valor_padrao
 
 
-# Verifica se algum parâmetro do Modelo 2 foi alterado em relação à configuração padrão:
-# 1. Compara cada valor salvo na sessão com seu respectivo padrão usando tolerância numérica.
-def parametros_modelo_2_alterados() -> bool:
-
-  # 1. Compara cada valor salvo na sessão com seu respectivo padrão usando tolerância numérica.
-  for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items():
-
-    if not np.isclose (st.session_state[chave], valor_padrao):
-
-      return True
-
-  return False
-
-
 # Formata o resumo em linha única dos pesos ativos do Modelo 2 em linguagem percentual:
 # 1. Converte os coeficientes decimais em porcentagens legíveis para exibição acima da tabela.
 def formatar_resumo_pesos_modelo_2 (
@@ -133,11 +119,10 @@ def obter_dados_campeonato() -> pd.DataFrame:
   return partidas.replace ("Botafogo-RJ", "Botafogo")
 
 
-# Executa e armazena em cache a simulação rodada a rodada (1 a 38) para os dois modelos:
-# 1. Simula a evolução temporal do Modelo 1 (Apenas Vitórias) e do Modelo 2 (Critérios Ponderados).
-# 2. Consolida as curvas de aderência ao resultado final e os dicionários de G5 e Z4.
+# Executa e armazena em cache o comparativo completo entre Tabela Oficial, Modelo 1 e Modelo 2:
+# 1. Evita recalcular matrizes e o Método das Potências ao navegar entre abas ou rodadas.
 @st.cache_data
-def obter_evolucao_rodadas (
+def obter_comparativo_modelos (
 
         partidas:                pd.DataFrame,
         peso_gols:               float,
@@ -146,16 +131,53 @@ def obter_evolucao_rodadas (
         penalidade_amarelo:      float,
         penalidade_vermelho:     float,
 
-) -> tuple[pd.DataFrame, dict, dict]:
+) -> dict:
 
-  # 1. Simula a evolução temporal do Modelo 1 (Apenas Vitórias) e do Modelo 2 (Critérios Ponderados).
+  # 1. Evita recalcular matrizes e o Método das Potências ao navegar entre abas ou rodadas.
+  return gerar_comparativo_completo (
+
+    partidas                = partidas,
+    fator_amortecimento     = FATOR_AMORTECIMENTO_PADRAO,
+    peso_gols               = peso_gols,
+    multiplicador_visitante = multiplicador_visitante,
+    peso_empate             = peso_empate,
+    penalidade_amarelo      = penalidade_amarelo,
+    penalidade_vermelho     = penalidade_vermelho,
+  )
+
+
+# Executa e armazena em cache independente a simulação rodada a rodada do Modelo 1:
+# 1. Calcula a evolução das 38 rodadas apenas uma vez, sem depender dos pesos do Modelo 2.
+@st.cache_data
+def obter_evolucao_modelo_1 (partidas: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+
+  # 1. Calcula a evolução das 38 rodadas apenas uma vez, sem depender dos pesos do Modelo 2.
   resumo_m1, zonas_m1 = simular_evolucao_por_rodada (
 
     partidas            = partidas,
     modelo              = "modelo_1",
     fator_amortecimento = FATOR_AMORTECIMENTO_PADRAO,
   )
+  resumo_m1["Modelo"] = "Modelo 1 (Apenas Vitórias)"
 
+  return resumo_m1, zonas_m1
+
+
+# Executa e armazena em cache a simulação rodada a rodada do Modelo 2 conforme seus pesos:
+# 1. Recalcula apenas a trajetória do Modelo 2 quando seus parâmetros forem alterados.
+@st.cache_data
+def obter_evolucao_modelo_2 (
+
+        partidas:                pd.DataFrame,
+        peso_gols:               float,
+        multiplicador_visitante: float,
+        peso_empate:             float,
+        penalidade_amarelo:      float,
+        penalidade_vermelho:     float,
+
+) -> tuple[pd.DataFrame, dict]:
+
+  # 1. Recalcula apenas a trajetória do Modelo 2 quando seus parâmetros forem alterados.
   resumo_m2, zonas_m2 = simular_evolucao_por_rodada (
 
     partidas                = partidas,
@@ -167,14 +189,9 @@ def obter_evolucao_rodadas (
     penalidade_amarelo      = penalidade_amarelo,
     penalidade_vermelho     = penalidade_vermelho,
   )
-
-  # 2. Consolida as curvas de aderência ao resultado final e os dicionários de G5 e Z4.
-  resumo_m1["Modelo"] = "Modelo 1 (Apenas Vitórias)"
   resumo_m2["Modelo"] = "Modelo 2 (Critérios Ponderados)"
 
-  curvas_consolidadas = pd.concat ([resumo_m1, resumo_m2], ignore_index = True)
-
-  return curvas_consolidadas, zonas_m1, zonas_m2
+  return resumo_m2, zonas_m2
 
 
 # Define a cor da célula de variação de posição conforme ganho ou perda frente à tabela oficial:
@@ -230,7 +247,7 @@ def renderizar_cabecalho() -> None:
 
 # Renderiza a barra lateral com seletor imediato e controles em porcentagem para o Modelo 2:
 # 1. Exibe o seletor de classificação fora do formulário para alternância instantânea.
-# 2. Exibe os sliders percentuais do Modelo 2 e o botão de restauração condicional.
+# 2. Exibe os sliders percentuais do Modelo 2 e mantém o botão de restauração sempre acessível.
 # 3. Retorna o modo de visão selecionado e os coeficientes matemáticos vigentes na sessão.
 def renderizar_barra_lateral() -> tuple[str, float, float, float, float, float]:
 
@@ -245,7 +262,7 @@ def renderizar_barra_lateral() -> tuple[str, float, float, float, float, float]:
 
   modo_visao = OPCOES_VISAO_TABELA[rotulo_visao]
 
-  # 2. Exibe os sliders percentuais do Modelo 2 e o botão de restauração condicional.
+  # 2. Exibe os sliders percentuais do Modelo 2 e mantém o botão de restauração sempre acessível.
   if modo_visao == "modelo_2":
 
     st.sidebar.divider()
@@ -319,15 +336,13 @@ def renderizar_barra_lateral() -> tuple[str, float, float, float, float, float]:
         st.session_state["penalidade_amarelo"]      = novo_pct_amarelo / 100.0
         st.session_state["penalidade_vermelho"]     = novo_pct_vermelho / 100.0
 
-    if parametros_modelo_2_alterados():
+    if st.sidebar.button ("Restaurar Pesos Padrão", use_container_width = True):
 
-      if st.sidebar.button ("Restaurar Pesos Padrão", use_container_width = True):
+      for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items():
 
-        for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items():
+        st.session_state[chave] = valor_padrao
 
-          st.session_state[chave] = valor_padrao
-
-        st.rerun()
+      st.rerun()
 
   # 3. Retorna o modo de visão selecionado e os coeficientes matemáticos vigentes na sessão.
   return (
@@ -447,9 +462,9 @@ def renderizar_aba_classificacao (
     )
 
 
-# Renderiza a aba de evolução temporal rodada a rodada com destaque para G5 e Z4:
-# 1. Permite escolher o modelo e a rodada de inspeção (1 a 38).
-# 2. Exibe lado a lado os clubes apontados no G5 e no Z4 naquela rodada com colunas limpas.
+# Renderiza a aba de evolução temporal com projeção de G5 e Z4 após cada rodada:
+# 1. Permite escolher o modelo e a rodada até a qual os jogos foram acumulados (1 a 38).
+# 2. Exibe lado a lado o G5 e o Z4 previstos com base nos resultados já disputados.
 # 3. Plota a curva de aderência acumulada ao desfecho final ao longo das 38 rodadas.
 def renderizar_aba_evolucao_rodada (
 
@@ -459,8 +474,12 @@ def renderizar_aba_evolucao_rodada (
 
 ) -> None:
 
-  # 1. Permite escolher o modelo e a rodada de inspeção (1 a 38).
-  st.subheader ("Previsão de G5 e Z4 por Rodada")
+  # 1. Permite escolher o modelo e a rodada até a qual os jogos foram acumulados (1 a 38).
+  st.subheader ("Previsão de G5 e Z4 após cada Rodada")
+  st.caption (
+    "Análise a posteriori: considerando os jogos já disputados até a rodada escolhida, "
+    "exibe quem cada modelo aponta para o topo (G5) e o rebaixamento (Z4)."
+  )
 
   col_modelo, col_rodada = st.columns ([1, 2])
 
@@ -475,7 +494,7 @@ def renderizar_aba_evolucao_rodada (
   with col_rodada:
 
     rodada_selecionada = st.slider (
-      "Rodada acumulada",
+      "Resultados acumulados até a rodada",
       min_value = 1,
       max_value = 38,
       value     = 10,
@@ -495,12 +514,12 @@ def renderizar_aba_evolucao_rodada (
   tabela_g5 = recorte_rodada["G5"].rename (columns = mapa_colunas_zona)
   tabela_z4 = recorte_rodada["Z4"].rename (columns = mapa_colunas_zona)
 
-  # 2. Exibe lado a lado os clubes apontados no G5 e no Z4 naquela rodada com colunas limpas.
+  # 2. Exibe lado a lado o G5 e o Z4 previstos com base nos resultados já disputados.
   col_g5, col_z4 = st.columns (2)
 
   with col_g5:
 
-    st.markdown (f"**G5 Previsto na Rodada {rodada_selecionada} ({rotulo_modelo})**")
+    st.markdown (f"**G5 Previsto após a Rodada {rodada_selecionada} ({rotulo_modelo})**")
     st.dataframe (
       tabela_g5.style.format ({"Força PageRank (%)": "{:.2f}%"}),
       use_container_width = True,
@@ -509,7 +528,7 @@ def renderizar_aba_evolucao_rodada (
 
   with col_z4:
 
-    st.markdown (f"**Z4 Previsto na Rodada {rodada_selecionada} ({rotulo_modelo})**")
+    st.markdown (f"**Z4 Previsto após a Rodada {rodada_selecionada} ({rotulo_modelo})**")
     st.dataframe (
       tabela_z4.style.format ({"Força PageRank (%)": "{:.2f}%"}),
       use_container_width = True,
@@ -739,9 +758,8 @@ def executar_aplicacao() -> None:
     penalidade_vermelho,
   ) = renderizar_barra_lateral()
 
-  resultado = gerar_comparativo_completo (
+  resultado = obter_comparativo_modelos (
     partidas                = partidas,
-    fator_amortecimento     = FATOR_AMORTECIMENTO_PADRAO,
     peso_gols               = peso_gols,
     multiplicador_visitante = multiplicador_visitante,
     peso_empate             = peso_empate,
@@ -749,7 +767,9 @@ def executar_aplicacao() -> None:
     penalidade_vermelho     = penalidade_vermelho,
   )
 
-  curvas_rodadas, zonas_m1, zonas_m2 = obter_evolucao_rodadas (
+  resumo_m1, zonas_m1 = obter_evolucao_modelo_1 (partidas)
+
+  resumo_m2, zonas_m2 = obter_evolucao_modelo_2 (
     partidas                = partidas,
     peso_gols               = peso_gols,
     multiplicador_visitante = multiplicador_visitante,
@@ -757,6 +777,8 @@ def executar_aplicacao() -> None:
     penalidade_amarelo      = penalidade_amarelo,
     penalidade_vermelho     = penalidade_vermelho,
   )
+
+  curvas_rodadas = pd.concat ([resumo_m1, resumo_m2], ignore_index = True)
 
   resumo_pesos_m2 = formatar_resumo_pesos_modelo_2 (
     peso_gols               = peso_gols,
