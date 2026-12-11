@@ -438,7 +438,9 @@ def renderizar_barra_lateral():
 
     st.sidebar.divider()
 
-    with st.sidebar.form (key = "formulario_modelo_2"):
+    versao_sliders = st.session_state.get ("versao_sliders_m2", 0)
+
+    with st.sidebar.form (key = f"formulario_modelo_2_{versao_sliders}"):
 
       st.subheader ("Ajustes do Modelo 2")
       st.caption ("Ajuste os critérios abaixo e clique em atualizar para recalcular.")
@@ -450,7 +452,7 @@ def renderizar_barra_lateral():
         value     = round (st.session_state["peso_gols"] * 100),
         step      = 5,
         format    = "%d%%",
-        key       = "slider_pct_gols",
+        key       = f"slider_pct_gols_{versao_sliders}",
         help      = "Peso aplicado à diferença de gols em cada partida.",
       )
 
@@ -461,7 +463,7 @@ def renderizar_barra_lateral():
         value     = round ((st.session_state["multiplicador_visitante"] - 1.0) * 100),
         step      = 5,
         format    = "+%d%%",
-        key       = "slider_pct_visitante",
+        key       = f"slider_pct_visitante_{versao_sliders}",
         help      = "Acréscimo percentual aplicado aos resultados conquistados fora de casa.",
       )
 
@@ -472,7 +474,7 @@ def renderizar_barra_lateral():
         value     = round (st.session_state["peso_empate"] * 100),
         step      = 5,
         format    = "%d%%",
-        key       = "slider_pct_empate",
+        key       = f"slider_pct_empate_{versao_sliders}",
         help      = "Fração do peso de uma vitória atribuída aos empates.",
       )
 
@@ -483,7 +485,7 @@ def renderizar_barra_lateral():
         value     = round (st.session_state["penalidade_amarelo"] * 100),
         step      = 1,
         format    = "-%d%%",
-        key       = "slider_pct_amarelo",
+        key       = f"slider_pct_amarelo_{versao_sliders}",
         help      = "Redução percentual no peso do jogo para cada cartão amarelo recebido.",
       )
 
@@ -494,7 +496,7 @@ def renderizar_barra_lateral():
         value     = round (st.session_state["penalidade_vermelho"] * 100),
         step      = 2,
         format    = "-%d%%",
-        key       = "slider_pct_vermelho",
+        key       = f"slider_pct_vermelho_{versao_sliders}",
         help      = "Redução percentual no peso do jogo para cada cartão vermelho recebido.",
       )
 
@@ -518,17 +520,7 @@ def renderizar_barra_lateral():
 
         st.session_state[chave] = valor_padrao
 
-      chaves_sliders = [
-        "slider_pct_gols",
-        "slider_pct_visitante",
-        "slider_pct_empate",
-        "slider_pct_amarelo",
-        "slider_pct_vermelho",
-      ]
-
-      for chave_slider in chaves_sliders:
-
-        st.session_state.pop (chave_slider, None)
+      st.session_state["versao_sliders_m2"] = versao_sliders + 1
 
       st.rerun()
 
