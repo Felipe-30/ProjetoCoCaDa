@@ -61,10 +61,10 @@ MAPA_COLUNAS_TABELA_MODELO = {
 
 # Garante que os pesos do Modelo 2 existam na sessão do Streamlit:
 # 1. Inicializa cada parâmetro com seu valor padrão caso ainda não tenha sido definido.
-def inicializar_parametros_modelo_2 ():
+def inicializar_parametros_modelo_2():
 
   # 1. Inicializa cada parâmetro com seu valor padrão caso ainda não tenha sido definido.
-  for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items ():
+  for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items():
 
     if chave not in st.session_state:
 
@@ -84,7 +84,7 @@ def obter_cache_sessao (chave, assinatura, produtor):
     return registro["valor"]
 
   # 2. Caso contrário, executa o cálculo uma única vez e guarda na sessão.
-  valor = produtor ()
+  valor = produtor()
   st.session_state[chave] = {
     "assinatura": assinatura,
     "valor":      valor,
@@ -124,18 +124,18 @@ def formatar_resumo_pesos_modelo_2 (
 # Carrega a base tratada do Campeonato Brasileiro 2024 com cache de sessão:
 # 1. Lê o CSV processado em disco ou executa o pipeline de tratamento sobre os dados brutos.
 # 2. Normaliza o nome de exibição do Botafogo para remover o sufixo estadual desnecessário.
-def obter_dados_campeonato ():
+def obter_dados_campeonato():
 
-  def carregar ():
+  def carregar():
 
     # 1. Lê o CSV processado em disco ou executa o pipeline de tratamento sobre os dados brutos.
-    if CAMINHO_CSV_PROCESSADO.exists ():
+    if CAMINHO_CSV_PROCESSADO.exists():
 
       partidas = pd.read_csv (CAMINHO_CSV_PROCESSADO)
 
     else:
 
-      partidas = carregar_e_processar_2024 ()
+      partidas = carregar_e_processar_2024()
 
     # 2. Normaliza o nome de exibição do Botafogo para remover o sufixo estadual desnecessário.
     return partidas.replace ("Botafogo-RJ", "Botafogo")
@@ -153,11 +153,11 @@ def buscar_coluna_existente (colunas, nomes_exatos, termo_papel = None):
 
   for coluna in colunas:
 
-    mapa_minusculas[str (coluna).lower ()] = coluna
+    mapa_minusculas[str (coluna).lower()] = coluna
 
   for candidato in nomes_exatos:
 
-    chave = candidato.lower ()
+    chave = candidato.lower()
 
     if chave in mapa_minusculas:
 
@@ -168,7 +168,7 @@ def buscar_coluna_existente (colunas, nomes_exatos, termo_papel = None):
 
     for coluna in colunas:
 
-      nome_baixo = str (coluna).lower ()
+      nome_baixo = str (coluna).lower()
 
       if termo_papel in nome_baixo and ("gol" in nome_baixo or "placar" in nome_baixo):
 
@@ -182,7 +182,7 @@ def buscar_coluna_existente (colunas, nomes_exatos, termo_papel = None):
 # 2. Contabiliza as vitórias como visitante para cada clube participante.
 def obter_vitorias_como_visitante (partidas):
 
-  def calcular ():
+  def calcular():
 
     # 1. Identifica dinamicamente as colunas de visitante, gols ou vencedor na tabela tratada.
     colunas       = list (partidas.columns)
@@ -207,7 +207,7 @@ def obter_vitorias_como_visitante (partidas):
       return pd.DataFrame (columns = ["Clube", "Vit_Fora"])
 
     # 2. Contabiliza as vitórias como visitante para cada clube participante.
-    clubes_unicos = sorted (partidas[col_visitante].unique ())
+    clubes_unicos = sorted (partidas[col_visitante].unique())
 
     if col_gols_mand is not None and col_gols_vis is not None:
 
@@ -223,7 +223,7 @@ def obter_vitorias_como_visitante (partidas):
 
       return pd.DataFrame (columns = ["Clube", "Vit_Fora"])
 
-    contagem_fora = vitorias_fora_df[col_visitante].value_counts ()
+    contagem_fora = vitorias_fora_df[col_visitante].value_counts()
     valores_fora  = [int (contagem_fora.get (clube, 0)) for clube in clubes_unicos]
 
     return pd.DataFrame ({
@@ -256,7 +256,7 @@ def obter_comparativo_modelos (
     penalidade_vermelho,
   )
 
-  def calcular ():
+  def calcular():
 
     return gerar_comparativo_completo (
       partidas                = partidas,
@@ -275,7 +275,7 @@ def obter_comparativo_modelos (
 # 1. Calcula a evolução das 38 rodadas apenas uma vez, sem depender dos pesos do Modelo 2.
 def obter_evolucao_modelo_1 (partidas):
 
-  def calcular ():
+  def calcular():
 
     # 1. Calcula a evolução das 38 rodadas apenas uma vez, sem depender dos pesos do Modelo 2.
     resumo_m1, zonas_m1 = simular_evolucao_por_rodada (
@@ -312,7 +312,7 @@ def obter_evolucao_modelo_2 (
     penalidade_vermelho,
   )
 
-  def calcular ():
+  def calcular():
 
     resumo_m2, zonas_m2 = simular_evolucao_por_rodada (
       partidas                = partidas,
@@ -396,7 +396,7 @@ def estilizar_tabela_variacao (tabela, coluna_variacao, incluir_forca = False):
 # Renderiza o cabeçalho principal da aplicação com o escudo oficial do Botafogo:
 # 1. Exibe o escudo oficial e o título em linha única HTML para evitar conflito com Markdown.
 # 2. Exibe a legenda institucional do projeto logo abaixo do cabeçalho.
-def renderizar_cabecalho ():
+def renderizar_cabecalho():
 
   # 1. Exibe o escudo oficial e o título em linha única HTML para evitar conflito com Markdown.
   titulo_html = (
@@ -420,14 +420,14 @@ def renderizar_cabecalho ():
 # 1. Exibe o seletor de classificação fora do formulário para alternância instantânea.
 # 2. Exibe os sliders percentuais do Modelo 2 e mantém o botão de restauração sempre acessível.
 # 3. Retorna o modo de visão selecionado e os coeficientes matemáticos vigentes na sessão.
-def renderizar_barra_lateral ():
+def renderizar_barra_lateral():
 
   # 1. Exibe o seletor de classificação fora do formulário para alternância instantânea.
   st.sidebar.header ("Configuração da Tabela")
 
   rotulo_visao = st.sidebar.radio (
     "Classificação exibida",
-    options = list (OPCOES_VISAO_TABELA.keys ()),
+    options = list (OPCOES_VISAO_TABELA.keys()),
     index   = 2,
   )
 
@@ -436,7 +436,7 @@ def renderizar_barra_lateral ():
   # 2. Exibe os sliders percentuais do Modelo 2 e mantém o botão de restauração sempre acessível.
   if modo_visao == "modelo_2":
 
-    st.sidebar.divider ()
+    st.sidebar.divider()
 
     with st.sidebar.form (key = "formulario_modelo_2"):
 
@@ -509,11 +509,11 @@ def renderizar_barra_lateral ():
 
     if st.sidebar.button ("Restaurar Pesos Padrão", use_container_width = True):
 
-      for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items ():
+      for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items():
 
         st.session_state[chave] = valor_padrao
 
-      st.rerun ()
+      st.rerun()
 
   # 3. Retorna o modo de visão selecionado e os coeficientes matemáticos vigentes na sessão.
   return (
@@ -653,7 +653,7 @@ def renderizar_aba_evolucao_rodada (curvas_rodadas, zonas_m1, zonas_m2):
 
     rotulo_modelo = st.selectbox (
       "Modelo analisado",
-      options = list (OPCOES_MODELO_RODADA.keys ()),
+      options = list (OPCOES_MODELO_RODADA.keys()),
       index   = 1,
     )
 
@@ -744,7 +744,7 @@ def renderizar_aba_diferencas (comparativo, partidas):
   comparativo_enriquecido = comparativo.merge (vitorias_visitante, on = "Clube", how = "left")
 
   dados_delta            = comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = True)
-  dados_delta            = dados_delta.copy ()
+  dados_delta            = dados_delta.copy()
   dados_delta["Direção"] = [
     classificar_direcao_delta (valor)
     for valor in dados_delta["Delta_M1_para_M2"]
@@ -822,7 +822,7 @@ def renderizar_aba_diferencas (comparativo, partidas):
   )
 
   # 3. Plota o gráfico de barras agrupadas comparando a Força PageRank (%) dos dois modelos.
-  st.divider ()
+  st.divider()
   st.subheader ("Distribuição de Força Competitiva (PageRank %)")
 
   dados_barras = comparativo.melt (
@@ -852,10 +852,10 @@ def renderizar_aba_diferencas (comparativo, partidas):
 
 # Renderiza a aba dedicada à explicação do funcionamento do PageRank para o público:
 # 1. Lê o documento Markdown revisado em disco e o exibe diretamente na aba.
-def renderizar_aba_como_funciona ():
+def renderizar_aba_como_funciona():
 
   # 1. Lê o documento Markdown revisado em disco e o exibe diretamente na aba.
-  if CAMINHO_EXPLICACAO_PAGERANK.exists ():
+  if CAMINHO_EXPLICACAO_PAGERANK.exists():
 
     st.markdown (CAMINHO_EXPLICACAO_PAGERANK.read_text (encoding = "utf-8"))
 
@@ -897,7 +897,7 @@ def renderizar_aba_metodo_potencias (resultado):
 
   # 1. Exibe o bloco simétrico de coeficientes estatísticos de correlação de rankings.
   renderizar_metricas_tecnicas (resultado)
-  st.divider ()
+  st.divider()
 
   # 2. Plota a curva de decaimento do erro L1 e o mapa de calor da matriz de transição.
   iteracoes_m1 = resultado["iteracoes_m1"]
@@ -953,7 +953,7 @@ def renderizar_aba_metodo_potencias (resultado):
 # 1. Configura os metadados da página, inicializa a sessão e carrega os dados tratados.
 # 2. Coleta as seleções da barra lateral e executa os cálculos comparativos e temporais.
 # 3. Renderiza as cinco abas principais do aplicativo.
-def executar_aplicacao ():
+def executar_aplicacao():
 
   # 1. Configura os metadados da página, inicializa a sessão e carrega os dados tratados.
   st.set_page_config (
@@ -962,9 +962,9 @@ def executar_aplicacao ():
     layout     = "wide",
   )
 
-  inicializar_parametros_modelo_2 ()
-  partidas = obter_dados_campeonato ()
-  renderizar_cabecalho ()
+  inicializar_parametros_modelo_2()
+  partidas = obter_dados_campeonato()
+  renderizar_cabecalho()
 
   # 2. Coleta as seleções da barra lateral e executa os cálculos comparativos e temporais.
   (
@@ -974,7 +974,7 @@ def executar_aplicacao ():
     peso_empate,
     penalidade_amarelo,
     penalidade_vermelho,
-  ) = renderizar_barra_lateral ()
+  ) = renderizar_barra_lateral()
 
   resultado = obter_comparativo_modelos (
     partidas                = partidas,
@@ -1012,7 +1012,7 @@ def executar_aplicacao ():
     "Rodada a Rodada (G5 e Z4)",
     "Efeito dos Critérios (M1 vs M2)",
     "Como Funciona o PageRank",
-    "Método das Potências & Matriz",
+    "Método das Potências & Matriz Estocástica",
   ])
 
   with aba_classificacao:
@@ -1029,7 +1029,7 @@ def executar_aplicacao ():
 
   with aba_explicacao:
 
-    renderizar_aba_como_funciona ()
+    renderizar_aba_como_funciona()
 
   with aba_metodo:
 
@@ -1038,4 +1038,4 @@ def executar_aplicacao ():
 
 if __name__ == "__main__":
 
-  executar_aplicacao ()
+  executar_aplicacao()
