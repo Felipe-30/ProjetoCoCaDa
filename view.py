@@ -25,6 +25,7 @@ CAMINHO_CSV_PROCESSADO = Path ("data/processed/partidas_2024.csv")
 CAMINHO_GUIA_PUBLICO   = Path ("docs/GUIA_PARA_O_PUBLICO.md")
 URL_ESCUDO_BOTAFOGO    = "https://upload.wikimedia.org/wikipedia/commons/5/52/Botafogo_de_Futebol_e_Regatas_logo.svg"
 ALTURA_TABELA_COMPLETA = 738
+ALTURA_GRAFICO_DELTA   = 650
 
 OPCOES_VISAO_TABELA = {
   "Tabela Oficial (CBF)":            "oficial",
@@ -62,10 +63,10 @@ MAPA_COLUNAS_TABELA_MODELO = {
 
 # Garante que os pesos do Modelo 2 existam na sessão do Streamlit:
 # 1. Inicializa cada parâmetro com seu valor padrão caso ainda não tenha sido definido.
-def inicializar_parametros_modelo_2() -> None:
+def inicializar_parametros_modelo_2 () -> None:
 
   # 1. Inicializa cada parâmetro com seu valor padrão caso ainda não tenha sido definido.
-  for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items():
+  for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items ():
 
     if chave not in st.session_state:
 
@@ -104,19 +105,41 @@ def formatar_resumo_pesos_modelo_2 (
 # 1. Lê o CSV processado em disco ou executa o pipeline de tratamento sobre os dados brutos.
 # 2. Normaliza o nome de exibição do Botafogo para remover o sufixo estadual desnecessário.
 @st.cache_data
-def obter_dados_campeonato() -> pd.DataFrame:
+def obter_dados_campeonato () -> pd.DataFrame:
 
   # 1. Lê o CSV processado em disco ou executa o pipeline de tratamento sobre os dados brutos.
-  if CAMINHO_CSV_PROCESSADO.exists():
+  if CAMINHO_CSV_PROCESSADO.exists ():
 
     partidas = pd.read_csv (CAMINHO_CSV_PROCESSADO)
 
   else:
 
-    partidas = carregar_e_processar_2024()
+    partidas = carregar_e_processar_2024 ()
 
   # 2. Normaliza o nome de exibição do Botafogo para remover o sufixo estadual desnecessário.
   return partidas.replace ("Botafogo-RJ", "Botafogo")
+
+
+# Calcula o total de vitórias fora de casa de cada clube a partir da base de partidas:
+# 1. Identifica as colunas de visitante e placares na tabela tratada.
+# 2. Contabiliza as vitórias como visitante para cada clube participante.
+@st.cache_data
+def obter_vitorias_como_visitante (partidas: pd.DataFrame) -> pd.DataFrame:
+
+  # 1. Identifica as colunas de visitante e placares na tabela tratada.
+  col_visitante = "Visitante" if "Visitante" in partidas.columns else "visitante"
+  col_gols_mand = "Gols_Mandante" if "Gols_Mandante" in partidas.columns else "mandante_Placar"
+  col_gols_vis  = "Gols_Visitante" if "Gols_Visitante" in partidas.columns else "visitante_Placar"
+
+  # 2. Contabiliza as vitórias como visitante para cada clube participante.
+  clubes_unicos    = sorted (partidas[col_visitante].unique ())
+  vitorias_fora_df = partidas[partidas[col_gols_vis] > partidas[col_gols_mand]]
+  contagem_fora    = vitorias_fora_df[col_visitante].value_counts ()
+
+  return pd.DataFrame ({
+    "Clube":    clubes_unicos,
+    "Vit_Fora": [int (contagem_fora.get (clube, 0)) for clube in clubes_unicos],
+  })
 
 
 # Executa e armazena em cache o comparativo completo entre Tabela Oficial, Modelo 1 e Modelo 2:
@@ -225,7 +248,7 @@ def formatar_variacao_posicao (valor: int) -> str:
 # Renderiza o cabeçalho principal da aplicação com o escudo oficial do Botafogo:
 # 1. Exibe o escudo oficial e o título em linha única HTML para evitar conflito com Markdown.
 # 2. Exibe a legenda institucional do projeto logo abaixo do cabeçalho.
-def renderizar_cabecalho() -> None:
+def renderizar_cabecalho () -> None:
 
   # 1. Exibe o escudo oficial e o título em linha única HTML para evitar conflito com Markdown.
   titulo_html = (
@@ -249,14 +272,14 @@ def renderizar_cabecalho() -> None:
 # 1. Exibe o seletor de classificação fora do formulário para alternância instantânea.
 # 2. Exibe os sliders percentuais do Modelo 2 e mantém o botão de restauração sempre acessível.
 # 3. Retorna o modo de visão selecionado e os coeficientes matemáticos vigentes na sessão.
-def renderizar_barra_lateral() -> tuple[str, float, float, float, float, float]:
+def renderizar_barra_lateral () -> tuple[str, float, float, float, float, float]:
 
   # 1. Exibe o seletor de classificação fora do formulário para alternância instantânea.
   st.sidebar.header ("Configuração da Tabela")
 
   rotulo_visao = st.sidebar.radio (
     "Classificação exibida",
-    options = list (OPCOES_VISAO_TABELA.keys()),
+    options = list (OPCOES_VISAO_TABELA.keys ()),
     index   = 2,
   )
 
@@ -265,7 +288,7 @@ def renderizar_barra_lateral() -> tuple[str, float, float, float, float, float]:
   # 2. Exibe os sliders percentuais do Modelo 2 e mantém o botão de restauração sempre acessível.
   if modo_visao == "modelo_2":
 
-    st.sidebar.divider()
+    st.sidebar.divider ()
 
     with st.sidebar.form (key = "formulario_modelo_2"):
 
@@ -338,11 +361,11 @@ def renderizar_barra_lateral() -> tuple[str, float, float, float, float, float]:
 
     if st.sidebar.button ("Restaurar Pesos Padrão", use_container_width = True):
 
-      for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items():
+      for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items ():
 
         st.session_state[chave] = valor_padrao
 
-      st.rerun()
+      st.rerun ()
 
   # 3. Retorna o modo de visão selecionado e os coeficientes matemáticos vigentes na sessão.
   return (
@@ -487,7 +510,7 @@ def renderizar_aba_evolucao_rodada (
 
     rotulo_modelo = st.selectbox (
       "Modelo analisado",
-      options = list (OPCOES_MODELO_RODADA.keys()),
+      options = list (OPCOES_MODELO_RODADA.keys ()),
       index   = 1,
     )
 
@@ -560,14 +583,18 @@ def renderizar_aba_evolucao_rodada (
 
 
 # Renderiza a aba comparativa entre Modelo 1 e Modelo 2 com deslocamento e força competitiva:
-# 1. Exibe o gráfico horizontal de deslocamento de posições e as tabelas de altas e quedas.
-# 2. Plota o gráfico de barras agrupadas comparando a Força PageRank (%) dos dois modelos.
-def renderizar_aba_diferencas (comparativo: pd.DataFrame) -> None:
+# 1. Exibe o gráfico horizontal completo dos 20 clubes sem truncamento de eixos.
+# 2. Exibe as tabelas de maiores altas e quedas com todos os critérios de ponderação.
+# 3. Plota o gráfico de barras agrupadas comparando a Força PageRank (%) dos dois modelos.
+def renderizar_aba_diferencas (comparativo: pd.DataFrame, partidas: pd.DataFrame) -> None:
 
-  # 1. Exibe o gráfico horizontal de deslocamento de posições e as tabelas de altas e quedas.
+  # 1. Exibe o gráfico horizontal completo dos 20 clubes sem truncamento de eixos.
   st.subheader ("Impacto dos Critérios de Jogo (Modelo 1 vs Modelo 2)")
 
-  dados_delta = comparativo.sort_values ("Delta_M1_para_M2", ascending = True).copy()
+  vitorias_visitante = obter_vitorias_como_visitante (partidas)
+  comparativo_enriquecido = comparativo.merge (vitorias_visitante, on = "Clube", how = "left")
+
+  dados_delta = comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = True).copy ()
   dados_delta["Direção"] = np.where (
     dados_delta["Delta_M1_para_M2"] > 0,
     "Subiu no Modelo 2",
@@ -588,15 +615,18 @@ def renderizar_aba_diferencas (comparativo: pd.DataFrame) -> None:
     labels             = {"Delta_M1_para_M2": "Variação de Posições (Modelo 1 para Modelo 2)"},
     title              = "Deslocamento de Posições entre o Modelo Simples e o Ponderado",
   )
+  grafico_delta.update_layout (height = ALTURA_GRAFICO_DELTA)
+  grafico_delta.update_yaxes (dtick = 1)
   st.plotly_chart (grafico_delta, use_container_width = True)
 
-  col_altas, col_quedas = st.columns (2)
-
+  # 2. Exibe as tabelas de maiores altas e quedas com todos os critérios de ponderação.
   colunas_resumo = [
     "Clube",
     "Pos_M1_Simples",
     "Pos_M2_Elaborado",
     "Delta_M1_para_M2",
+    "SG",
+    "Vit_Fora",
     "E",
     "CA",
     "CV",
@@ -606,33 +636,43 @@ def renderizar_aba_diferencas (comparativo: pd.DataFrame) -> None:
     "Pos_M1_Simples":   "Pos. M1",
     "Pos_M2_Elaborado": "Pos. M2",
     "Delta_M1_para_M2": "Variação",
+    "SG":               "Saldo",
+    "Vit_Fora":         "Vit. Fora",
     "E":                "Empates",
     "CA":               "Amarelos",
     "CV":               "Vermelhos",
   }
 
-  with col_altas:
+  st.markdown ("**Maiores altas no Modelo 2 (saldo, vitórias fora, empates e disciplina):**")
+  altas = (
+    comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = False)
+    .head (5)[colunas_resumo]
+    .rename (columns = mapa_colunas_resumo)
+  )
+  st.dataframe (
+    altas.style.map (colorir_variacao_posicao, subset = ["Variação"]).format (
+      {"Variação": formatar_variacao_posicao}
+    ),
+    use_container_width = True,
+    hide_index          = True,
+  )
 
-    st.markdown ("**Maiores altas no Modelo 2 (empates, gols fora e disciplina):**")
-    altas = (
-      comparativo.sort_values ("Delta_M1_para_M2", ascending = False)
-      .head (5)[colunas_resumo]
-      .rename (columns = mapa_colunas_resumo)
-    )
-    st.dataframe (altas, use_container_width = True, hide_index = True)
+  st.markdown ("**Maiores quedas no Modelo 2 (perda de peso relativo):**")
+  quedas = (
+    comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = True)
+    .head (5)[colunas_resumo]
+    .rename (columns = mapa_colunas_resumo)
+  )
+  st.dataframe (
+    quedas.style.map (colorir_variacao_posicao, subset = ["Variação"]).format (
+      {"Variação": formatar_variacao_posicao}
+    ),
+    use_container_width = True,
+    hide_index          = True,
+  )
 
-  with col_quedas:
-
-    st.markdown ("**Maiores quedas no Modelo 2 (perda de peso relativo):**")
-    quedas = (
-      comparativo.sort_values ("Delta_M1_para_M2", ascending = True)
-      .head (5)[colunas_resumo]
-      .rename (columns = mapa_colunas_resumo)
-    )
-    st.dataframe (quedas, use_container_width = True, hide_index = True)
-
-  # 2. Plota o gráfico de barras agrupadas comparando a Força PageRank (%) dos dois modelos.
-  st.divider()
+  # 3. Plota o gráfico de barras agrupadas comparando a Força PageRank (%) dos dois modelos.
+  st.divider ()
   st.subheader ("Distribuição de Força Competitiva (PageRank %)")
 
   dados_barras = comparativo.melt (
@@ -668,7 +708,7 @@ def renderizar_aba_metodo_potencias (resultado: dict) -> None:
 
   # 1. Exibe os indicadores de convergência e aderência aos rankings oficiais.
   renderizar_metricas_tecnicas (resultado)
-  st.divider()
+  st.divider ()
 
   # 2. Plota a curva de decaimento do erro L1 e o mapa de calor da matriz de transição.
   st.subheader ("Convergência do Método das Potências")
@@ -677,7 +717,7 @@ def renderizar_aba_metodo_potencias (resultado: dict) -> None:
     "até a diferença L1 entre dois passos consecutivos ficar abaixo de 1e-10."
   )
 
-  grafico_convergencia = go.Figure()
+  grafico_convergencia = go.Figure ()
   grafico_convergencia.add_trace (
     go.Scatter (
       x    = list (range (1, len (resultado["historico_m1"]) + 1)),
@@ -722,9 +762,9 @@ def renderizar_aba_metodo_potencias (resultado: dict) -> None:
   st.plotly_chart (grafico_matriz, use_container_width = True)
 
   # 3. Disponibiliza o guia explicativo em bloco expansível para consulta sob demanda.
-  if CAMINHO_GUIA_PUBLICO.exists():
+  if CAMINHO_GUIA_PUBLICO.exists ():
 
-    st.divider()
+    st.divider ()
 
     with st.expander ("Guia Explicativo para o Público"):
 
@@ -735,7 +775,7 @@ def renderizar_aba_metodo_potencias (resultado: dict) -> None:
 # 1. Configura os metadados da página, inicializa a sessão e carrega os dados tratados.
 # 2. Coleta as seleções da barra lateral e executa os cálculos comparativos e temporais.
 # 3. Renderiza as quatro abas principais do aplicativo.
-def executar_aplicacao() -> None:
+def executar_aplicacao () -> None:
 
   # 1. Configura os metadados da página, inicializa a sessão e carrega os dados tratados.
   st.set_page_config (
@@ -744,9 +784,9 @@ def executar_aplicacao() -> None:
     layout     = "wide",
   )
 
-  inicializar_parametros_modelo_2()
-  partidas = obter_dados_campeonato()
-  renderizar_cabecalho()
+  inicializar_parametros_modelo_2 ()
+  partidas = obter_dados_campeonato ()
+  renderizar_cabecalho ()
 
   # 2. Coleta as seleções da barra lateral e executa os cálculos comparativos e temporais.
   (
@@ -756,7 +796,7 @@ def executar_aplicacao() -> None:
     peso_empate,
     penalidade_amarelo,
     penalidade_vermelho,
-  ) = renderizar_barra_lateral()
+  ) = renderizar_barra_lateral ()
 
   resultado = obter_comparativo_modelos (
     partidas                = partidas,
@@ -806,7 +846,7 @@ def executar_aplicacao() -> None:
 
   with aba_diferencas:
 
-    renderizar_aba_diferencas (resultado["comparativo"])
+    renderizar_aba_diferencas (resultado["comparativo"], partidas)
 
   with aba_metodo:
 
@@ -815,4 +855,4 @@ def executar_aplicacao() -> None:
 
 if __name__ == "__main__":
 
-  executar_aplicacao()
+  executar_aplicacao ()
