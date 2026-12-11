@@ -1,8 +1,6 @@
 ﻿from pathlib import Path
-import numpy as np
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 
 from src.analise_ranking import (
@@ -21,11 +19,11 @@ from src.motor_pagerank import FATOR_AMORTECIMENTO_PADRAO
 from src.tratamento_dados import carregar_e_processar_2024
 
 
-CAMINHO_CSV_PROCESSADO = Path ("data/processed/partidas_2024.csv")
-CAMINHO_GUIA_PUBLICO   = Path ("docs/GUIA_PARA_O_PUBLICO.md")
-URL_ESCUDO_BOTAFOGO    = "https://upload.wikimedia.org/wikipedia/commons/5/52/Botafogo_de_Futebol_e_Regatas_logo.svg"
-ALTURA_TABELA_COMPLETA = 738
-ALTURA_GRAFICO_DELTA   = 650
+CAMINHO_CSV_PROCESSADO     = Path ("data/processed/partidas_2024.csv")
+CAMINHO_EXPLICACAO_PAGERANK = Path ("docs/COMO_FUNCIONA_O_PAGERANK.md")
+URL_ESCUDO_BOTAFOGO        = "https://upload.wikimedia.org/wikipedia/commons/5/52/Botafogo_de_Futebol_e_Regatas_logo.svg"
+ALTURA_TABELA_COMPLETA     = 738
+ALTURA_GRAFICO_DELTA       = 650
 
 OPCOES_VISAO_TABELA = {
   "Tabela Oficial (CBF)":            "oficial",
@@ -63,7 +61,7 @@ MAPA_COLUNAS_TABELA_MODELO = {
 
 # Garante que os pesos do Modelo 2 existam na sessão do Streamlit:
 # 1. Inicializa cada parâmetro com seu valor padrão caso ainda não tenha sido definido.
-def inicializar_parametros_modelo_2 () -> None:
+def inicializar_parametros_modelo_2 ():
 
   # 1. Inicializa cada parâmetro com seu valor padrão caso ainda não tenha sido definido.
   for chave, valor_padrao in PARAMETROS_PADRAO_MODELO_2.items ():
@@ -73,17 +71,39 @@ def inicializar_parametros_modelo_2 () -> None:
       st.session_state[chave] = valor_padrao
 
 
+# Armazena e reutiliza resultados pesados na sessão conforme a assinatura de entrada:
+# 1. Devolve o valor em memória se a assinatura não mudou.
+# 2. Caso contrário, executa o cálculo uma única vez e guarda na sessão.
+def obter_cache_sessao (chave, assinatura, produtor):
+
+  # 1. Devolve o valor em memória se a assinatura não mudou.
+  registro = st.session_state.get (chave)
+
+  if registro is not None and registro["assinatura"] == assinatura:
+
+    return registro["valor"]
+
+  # 2. Caso contrário, executa o cálculo uma única vez e guarda na sessão.
+  valor = produtor ()
+  st.session_state[chave] = {
+    "assinatura": assinatura,
+    "valor":      valor,
+  }
+
+  return valor
+
+
 # Formata o resumo em linha única dos pesos ativos do Modelo 2 em linguagem percentual:
 # 1. Converte os coeficientes decimais em porcentagens legíveis para exibição acima da tabela.
 def formatar_resumo_pesos_modelo_2 (
 
-        peso_gols:               float,
-        multiplicador_visitante: float,
-        peso_empate:             float,
-        penalidade_amarelo:      float,
-        penalidade_vermelho:     float,
+        peso_gols,
+        multiplicador_visitante,
+        peso_empate,
+        penalidade_amarelo,
+        penalidade_vermelho,
 
-) -> str:
+):
 
   # 1. Converte os coeficientes decimais em porcentagens legíveis para exibição acima da tabela.
   pct_gols      = round (peso_gols * 100)
@@ -101,54 +121,56 @@ def formatar_resumo_pesos_modelo_2 (
   )
 
 
-# Carrega a base tratada do Campeonato Brasileiro 2024 utilizando cache do Streamlit:
+# Carrega a base tratada do Campeonato Brasileiro 2024 com cache de sessão:
 # 1. Lê o CSV processado em disco ou executa o pipeline de tratamento sobre os dados brutos.
 # 2. Normaliza o nome de exibição do Botafogo para remover o sufixo estadual desnecessário.
-@st.cache_data
-def obter_dados_campeonato () -> pd.DataFrame:
+def obter_dados_campeonato ():
 
-  # 1. Lê o CSV processado em disco ou executa o pipeline de tratamento sobre os dados brutos.
-  if CAMINHO_CSV_PROCESSADO.exists ():
+  def carregar ():
 
-    partidas = pd.read_csv (CAMINHO_CSV_PROCESSADO)
+    # 1. Lê o CSV processado em disco ou executa o pipeline de tratamento sobre os dados brutos.
+    if CAMINHO_CSV_PROCESSADO.exists ():
 
-  else:
+      partidas = pd.read_csv (CAMINHO_CSV_PROCESSADO)
 
-    partidas = carregar_e_processar_2024 ()
+    else:
 
-  # 2. Normaliza o nome de exibição do Botafogo para remover o sufixo estadual desnecessário.
-  return partidas.replace ("Botafogo-RJ", "Botafogo")
+      partidas = carregar_e_processar_2024 ()
+
+    # 2. Normaliza o nome de exibição do Botafogo para remover o sufixo estadual desnecessário.
+    return partidas.replace ("Botafogo-RJ", "Botafogo")
+
+  return obter_cache_sessao ("_cache_partidas_2024", "partidas_2024", carregar)
 
 
-# Localiza o nome real de uma coluna no DataFrame sem depender de maiúsculas ou convenção única:
+# Localiza o nome real de uma coluna na tabela sem depender de maiúsculas ou convenção única:
 # 1. Tenta correspondência exata em minúsculas contra uma lista de nomes esperados.
 # 2. Caso não encontre, procura uma coluna que combine o papel do clube com termos de placar.
-def buscar_coluna_existente (
-
-        colunas:       pd.Index,
-        nomes_exatos:  list[str],
-        termo_papel:   str | None = None,
-        termos_placar: tuple[str, ...] = ("gol", "placar"),
-
-) -> str | None:
+def buscar_coluna_existente (colunas, nomes_exatos, termo_papel = None):
 
   # 1. Tenta correspondência exata em minúsculas contra uma lista de nomes esperados.
-  mapa_minusculas = {coluna.lower (): coluna for coluna in colunas}
+  mapa_minusculas = {}
+
+  for coluna in colunas:
+
+    mapa_minusculas[str (coluna).lower ()] = coluna
 
   for candidato in nomes_exatos:
 
-    if candidato.lower () in mapa_minusculas:
+    chave = candidato.lower ()
 
-      return mapa_minusculas[candidato.lower ()]
+    if chave in mapa_minusculas:
+
+      return mapa_minusculas[chave]
 
   # 2. Caso não encontre, procura uma coluna que combine o papel do clube com termos de placar.
   if termo_papel is not None:
 
     for coluna in colunas:
 
-      nome_baixo = coluna.lower ()
+      nome_baixo = str (coluna).lower ()
 
-      if termo_papel in nome_baixo and any (termo in nome_baixo for termo in termos_placar):
+      if termo_papel in nome_baixo and ("gol" in nome_baixo or "placar" in nome_baixo):
 
         return coluna
 
@@ -158,132 +180,160 @@ def buscar_coluna_existente (
 # Calcula o total de vitórias fora de casa de cada clube a partir da base de partidas:
 # 1. Identifica dinamicamente as colunas de visitante, gols ou vencedor na tabela tratada.
 # 2. Contabiliza as vitórias como visitante para cada clube participante.
-@st.cache_data
-def obter_vitorias_como_visitante (partidas: pd.DataFrame) -> pd.DataFrame:
+def obter_vitorias_como_visitante (partidas):
 
-  # 1. Identifica dinamicamente as colunas de visitante, gols ou vencedor na tabela tratada.
-  colunas       = partidas.columns
-  col_visitante = buscar_coluna_existente (
-    colunas,
-    ["visitante", "clube_visitante", "time_visitante"],
-  )
-  col_gols_mand = buscar_coluna_existente (
-    colunas,
-    ["gols_mandante", "mandante_placar", "placar_mandante", "mandante_gols", "gols_casa"],
-    termo_papel = "mand",
-  )
-  col_gols_vis  = buscar_coluna_existente (
-    colunas,
-    ["gols_visitante", "visitante_placar", "placar_visitante", "visitante_gols", "gols_fora"],
-    termo_papel = "vis",
-  )
-  col_vencedor  = buscar_coluna_existente (colunas, ["vencedor", "ganhador"])
+  def calcular ():
 
-  if col_visitante is None:
+    # 1. Identifica dinamicamente as colunas de visitante, gols ou vencedor na tabela tratada.
+    colunas       = list (partidas.columns)
+    col_visitante = buscar_coluna_existente (
+      colunas,
+      ["visitante", "clube_visitante", "time_visitante"],
+    )
+    col_gols_mand = buscar_coluna_existente (
+      colunas,
+      ["gols_mandante", "mandante_placar", "placar_mandante", "mandante_gols", "gols_casa"],
+      termo_papel = "mand",
+    )
+    col_gols_vis  = buscar_coluna_existente (
+      colunas,
+      ["gols_visitante", "visitante_placar", "placar_visitante", "visitante_gols", "gols_fora"],
+      termo_papel = "vis",
+    )
+    col_vencedor  = buscar_coluna_existente (colunas, ["vencedor", "ganhador"])
 
-    return pd.DataFrame (columns = ["Clube", "Vit_Fora"])
+    if col_visitante is None:
 
-  # 2. Contabiliza as vitórias como visitante para cada clube participante.
-  clubes_unicos = sorted (partidas[col_visitante].unique ())
+      return pd.DataFrame (columns = ["Clube", "Vit_Fora"])
 
-  if col_gols_mand is not None and col_gols_vis is not None:
+    # 2. Contabiliza as vitórias como visitante para cada clube participante.
+    clubes_unicos = sorted (partidas[col_visitante].unique ())
 
-    vitorias_fora_df = partidas[partidas[col_gols_vis] > partidas[col_gols_mand]]
+    if col_gols_mand is not None and col_gols_vis is not None:
 
-  elif col_vencedor is not None:
+      filtro_fora      = partidas[col_gols_vis] > partidas[col_gols_mand]
+      vitorias_fora_df = partidas[filtro_fora]
 
-    vitorias_fora_df = partidas[partidas[col_vencedor] == partidas[col_visitante]]
+    elif col_vencedor is not None:
 
-  else:
+      filtro_fora      = partidas[col_vencedor] == partidas[col_visitante]
+      vitorias_fora_df = partidas[filtro_fora]
 
-    return pd.DataFrame (columns = ["Clube", "Vit_Fora"])
+    else:
 
-  contagem_fora = vitorias_fora_df[col_visitante].value_counts ()
+      return pd.DataFrame (columns = ["Clube", "Vit_Fora"])
 
-  return pd.DataFrame ({
-    "Clube":    clubes_unicos,
-    "Vit_Fora": [int (contagem_fora.get (clube, 0)) for clube in clubes_unicos],
-  })
+    contagem_fora = vitorias_fora_df[col_visitante].value_counts ()
+    valores_fora  = [int (contagem_fora.get (clube, 0)) for clube in clubes_unicos]
+
+    return pd.DataFrame ({
+      "Clube":    clubes_unicos,
+      "Vit_Fora": valores_fora,
+    })
+
+  return obter_cache_sessao ("_cache_vitorias_fora", "vitorias_fora_2024", calcular)
 
 
-# Executa e armazena em cache o comparativo completo entre Tabela Oficial, Modelo 1 e Modelo 2:
+# Executa e armazena em sessão o comparativo completo entre Tabela Oficial, Modelo 1 e Modelo 2:
 # 1. Evita recalcular matrizes e o Método das Potências ao navegar entre abas ou rodadas.
-@st.cache_data
 def obter_comparativo_modelos (
 
-        partidas:                pd.DataFrame,
-        peso_gols:               float,
-        multiplicador_visitante: float,
-        peso_empate:             float,
-        penalidade_amarelo:      float,
-        penalidade_vermelho:     float,
+        partidas,
+        peso_gols,
+        multiplicador_visitante,
+        peso_empate,
+        penalidade_amarelo,
+        penalidade_vermelho,
 
-) -> dict:
+):
 
   # 1. Evita recalcular matrizes e o Método das Potências ao navegar entre abas ou rodadas.
-  return gerar_comparativo_completo (
-
-    partidas                = partidas,
-    fator_amortecimento     = FATOR_AMORTECIMENTO_PADRAO,
-    peso_gols               = peso_gols,
-    multiplicador_visitante = multiplicador_visitante,
-    peso_empate             = peso_empate,
-    penalidade_amarelo      = penalidade_amarelo,
-    penalidade_vermelho     = penalidade_vermelho,
+  assinatura = (
+    peso_gols,
+    multiplicador_visitante,
+    peso_empate,
+    penalidade_amarelo,
+    penalidade_vermelho,
   )
 
+  def calcular ():
 
-# Executa e armazena em cache independente a simulação rodada a rodada do Modelo 1:
+    return gerar_comparativo_completo (
+      partidas                = partidas,
+      fator_amortecimento     = FATOR_AMORTECIMENTO_PADRAO,
+      peso_gols               = peso_gols,
+      multiplicador_visitante = multiplicador_visitante,
+      peso_empate             = peso_empate,
+      penalidade_amarelo      = penalidade_amarelo,
+      penalidade_vermelho     = penalidade_vermelho,
+    )
+
+  return obter_cache_sessao ("_cache_comparativo", assinatura, calcular)
+
+
+# Executa e armazena em sessão a simulação rodada a rodada do Modelo 1:
 # 1. Calcula a evolução das 38 rodadas apenas uma vez, sem depender dos pesos do Modelo 2.
-@st.cache_data
-def obter_evolucao_modelo_1 (partidas: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+def obter_evolucao_modelo_1 (partidas):
 
-  # 1. Calcula a evolução das 38 rodadas apenas uma vez, sem depender dos pesos do Modelo 2.
-  resumo_m1, zonas_m1 = simular_evolucao_por_rodada (
+  def calcular ():
 
-    partidas            = partidas,
-    modelo              = "modelo_1",
-    fator_amortecimento = FATOR_AMORTECIMENTO_PADRAO,
-  )
-  resumo_m1["Modelo"] = "Modelo 1 (Apenas Vitórias)"
+    # 1. Calcula a evolução das 38 rodadas apenas uma vez, sem depender dos pesos do Modelo 2.
+    resumo_m1, zonas_m1 = simular_evolucao_por_rodada (
+      partidas            = partidas,
+      modelo              = "modelo_1",
+      fator_amortecimento = FATOR_AMORTECIMENTO_PADRAO,
+    )
+    resumo_m1["Modelo"] = "Modelo 1 (Apenas Vitórias)"
 
-  return resumo_m1, zonas_m1
+    return resumo_m1, zonas_m1
+
+  return obter_cache_sessao ("_cache_evolucao_m1", "evolucao_m1_2024", calcular)
 
 
-# Executa e armazena em cache a simulação rodada a rodada do Modelo 2 conforme seus pesos:
+# Executa e armazena em sessão a simulação rodada a rodada do Modelo 2 conforme seus pesos:
 # 1. Recalcula apenas a trajetória do Modelo 2 quando seus parâmetros forem alterados.
-@st.cache_data
 def obter_evolucao_modelo_2 (
 
-        partidas:                pd.DataFrame,
-        peso_gols:               float,
-        multiplicador_visitante: float,
-        peso_empate:             float,
-        penalidade_amarelo:      float,
-        penalidade_vermelho:     float,
+        partidas,
+        peso_gols,
+        multiplicador_visitante,
+        peso_empate,
+        penalidade_amarelo,
+        penalidade_vermelho,
 
-) -> tuple[pd.DataFrame, dict]:
+):
 
   # 1. Recalcula apenas a trajetória do Modelo 2 quando seus parâmetros forem alterados.
-  resumo_m2, zonas_m2 = simular_evolucao_por_rodada (
-
-    partidas                = partidas,
-    modelo                  = "modelo_2",
-    fator_amortecimento     = FATOR_AMORTECIMENTO_PADRAO,
-    peso_gols               = peso_gols,
-    multiplicador_visitante = multiplicador_visitante,
-    peso_empate             = peso_empate,
-    penalidade_amarelo      = penalidade_amarelo,
-    penalidade_vermelho     = penalidade_vermelho,
+  assinatura = (
+    peso_gols,
+    multiplicador_visitante,
+    peso_empate,
+    penalidade_amarelo,
+    penalidade_vermelho,
   )
-  resumo_m2["Modelo"] = "Modelo 2 (Critérios Ponderados)"
 
-  return resumo_m2, zonas_m2
+  def calcular ():
+
+    resumo_m2, zonas_m2 = simular_evolucao_por_rodada (
+      partidas                = partidas,
+      modelo                  = "modelo_2",
+      fator_amortecimento     = FATOR_AMORTECIMENTO_PADRAO,
+      peso_gols               = peso_gols,
+      multiplicador_visitante = multiplicador_visitante,
+      peso_empate             = peso_empate,
+      penalidade_amarelo      = penalidade_amarelo,
+      penalidade_vermelho     = penalidade_vermelho,
+    )
+    resumo_m2["Modelo"] = "Modelo 2 (Critérios Ponderados)"
+
+    return resumo_m2, zonas_m2
+
+  return obter_cache_sessao ("_cache_evolucao_m2", assinatura, calcular)
 
 
 # Define a cor da célula de variação de posição conforme ganho ou perda frente à tabela oficial:
 # 1. Destaca variações positivas em verde, negativas em vermelho e neutras em cinza.
-def colorir_variacao_posicao (valor: int) -> str:
+def colorir_variacao_posicao (valor):
 
   # 1. Destaca variações positivas em verde, negativas em vermelho e neutras em cinza.
   if valor > 0:
@@ -299,7 +349,7 @@ def colorir_variacao_posicao (valor: int) -> str:
 
 # Formata a variação de posição exibindo sinal positivo explícito para ganhos:
 # 1. Adiciona o prefixo "+" para valores positivos e mantém os demais no formato padrão.
-def formatar_variacao_posicao (valor: int) -> str:
+def formatar_variacao_posicao (valor):
 
   # 1. Adiciona o prefixo "+" para valores positivos e mantém os demais no formato padrão.
   if valor > 0:
@@ -309,10 +359,44 @@ def formatar_variacao_posicao (valor: int) -> str:
   return str (valor)
 
 
+# Classifica o sentido do deslocamento entre Modelo 1 e Modelo 2:
+# 1. Retorna o rótulo correspondente ao sinal da variação de posições.
+def classificar_direcao_delta (valor):
+
+  # 1. Retorna o rótulo correspondente ao sinal da variação de posições.
+  if valor > 0:
+
+    return "Subiu no Modelo 2"
+
+  if valor < 0:
+
+    return "Caiu no Modelo 2"
+
+  return "Manteve Posição"
+
+
+# Aplica estilo de cor e formatação textual em tabelas com coluna de variação de posição:
+# 1. Configura os formatos numéricos e aplica cores apenas na coluna de variação.
+def estilizar_tabela_variacao (tabela, coluna_variacao, incluir_forca = False):
+
+  # 1. Configura os formatos numéricos e aplica cores apenas na coluna de variação.
+  formatos = {coluna_variacao: formatar_variacao_posicao}
+
+  if incluir_forca:
+
+    formatos["Força PageRank (%)"] = "{:.2f}%"
+
+  estilo = tabela.style
+  estilo = estilo.map (colorir_variacao_posicao, subset = [coluna_variacao])
+  estilo = estilo.format (formatos)
+
+  return estilo
+
+
 # Renderiza o cabeçalho principal da aplicação com o escudo oficial do Botafogo:
 # 1. Exibe o escudo oficial e o título em linha única HTML para evitar conflito com Markdown.
 # 2. Exibe a legenda institucional do projeto logo abaixo do cabeçalho.
-def renderizar_cabecalho () -> None:
+def renderizar_cabecalho ():
 
   # 1. Exibe o escudo oficial e o título em linha única HTML para evitar conflito com Markdown.
   titulo_html = (
@@ -336,7 +420,7 @@ def renderizar_cabecalho () -> None:
 # 1. Exibe o seletor de classificação fora do formulário para alternância instantânea.
 # 2. Exibe os sliders percentuais do Modelo 2 e mantém o botão de restauração sempre acessível.
 # 3. Retorna o modo de visão selecionado e os coeficientes matemáticos vigentes na sessão.
-def renderizar_barra_lateral () -> tuple[str, float, float, float, float, float]:
+def renderizar_barra_lateral ():
 
   # 1. Exibe o seletor de classificação fora do formulário para alternância instantânea.
   st.sidebar.header ("Configuração da Tabela")
@@ -445,7 +529,7 @@ def renderizar_barra_lateral () -> tuple[str, float, float, float, float, float]
 # Renderiza os quatro indicadores técnicos de convergência e aderência dentro da aba do método:
 # 1. Extrai iterações do Método das Potências e correlações de Spearman e Kendall.
 # 2. Exibe os cartões priorizando as iterações de convergência na primeira posição.
-def renderizar_metricas_tecnicas (resultado: dict) -> None:
+def renderizar_metricas_tecnicas (resultado):
 
   # 1. Extrai iterações do Método das Potências e correlações de Spearman e Kendall.
   correlacoes = resultado["correlacoes"]
@@ -488,13 +572,7 @@ def renderizar_metricas_tecnicas (resultado: dict) -> None:
 # Renderiza a aba principal exclusivamente com a tabela completa dos 20 clubes:
 # 1. Exibe o título descritivo do critério e, no Modelo 2, o resumo dos pesos ativos.
 # 2. Renderiza a classificação oficial da CBF ou a projeção enxuta de 5 colunas do modelo ativo.
-def renderizar_aba_classificacao (
-
-        comparativo:     pd.DataFrame,
-        modo_visao:      str,
-        resumo_pesos_m2: str,
-
-) -> None:
+def renderizar_aba_classificacao (comparativo, modo_visao, resumo_pesos_m2):
 
   # 1. Exibe o título descritivo do critério e, no Modelo 2, o resumo dos pesos ativos.
   titulos_visao = {
@@ -516,50 +594,38 @@ def renderizar_aba_classificacao (
       height              = ALTURA_TABELA_COMPLETA,
     )
 
-  else:
+    return
 
-    if modo_visao == "modelo_2":
+  if modo_visao == "modelo_2":
 
-      st.caption (resumo_pesos_m2)
+    st.caption (resumo_pesos_m2)
 
-    st.caption (
-      "Variação positiva (+) indica quantas posições o clube subiu frente à tabela oficial; "
-      "negativa (-) indica quantas posições caiu."
-    )
+  st.caption (
+    "Variação positiva (+) indica quantas posições o clube subiu frente à tabela oficial; "
+    "negativa (-) indica quantas posições caiu."
+  )
 
-    tabela_enxuta = (
-      tabela_exibicao[COLUNAS_TABELA_MODELO]
-      .rename (columns = MAPA_COLUNAS_TABELA_MODELO)
-    )
+  tabela_enxuta     = tabela_exibicao[COLUNAS_TABELA_MODELO]
+  tabela_enxuta     = tabela_enxuta.rename (columns = MAPA_COLUNAS_TABELA_MODELO)
+  tabela_estilizada = estilizar_tabela_variacao (
+    tabela_enxuta,
+    "Variação vs Oficial",
+    incluir_forca = True,
+  )
 
-    tabela_estilizada = (
-      tabela_enxuta.style
-      .map (colorir_variacao_posicao, subset = ["Variação vs Oficial"])
-      .format ({
-        "Força PageRank (%)":  "{:.2f}%",
-        "Variação vs Oficial": formatar_variacao_posicao,
-      })
-    )
-
-    st.dataframe (
-      tabela_estilizada,
-      use_container_width = True,
-      hide_index          = True,
-      height              = ALTURA_TABELA_COMPLETA,
-    )
+  st.dataframe (
+    tabela_estilizada,
+    use_container_width = True,
+    hide_index          = True,
+    height              = ALTURA_TABELA_COMPLETA,
+  )
 
 
 # Renderiza a aba de evolução temporal com projeção de G5 e Z4 após cada rodada:
 # 1. Permite escolher o modelo e a rodada até a qual os jogos foram acumulados (1 a 38).
 # 2. Exibe lado a lado o G5 e o Z4 previstos com base nos resultados já disputados.
 # 3. Plota a curva de aderência acumulada ao desfecho final ao longo das 38 rodadas.
-def renderizar_aba_evolucao_rodada (
-
-        curvas_rodadas: pd.DataFrame,
-        zonas_m1:       dict,
-        zonas_m2:       dict,
-
-) -> None:
+def renderizar_aba_evolucao_rodada (curvas_rodadas, zonas_m1, zonas_m2):
 
   # 1. Permite escolher o modelo e a rodada até a qual os jogos foram acumulados (1 a 38).
   st.subheader ("Previsão de G5 e Z4 após cada Rodada")
@@ -601,6 +667,10 @@ def renderizar_aba_evolucao_rodada (
   tabela_g5 = recorte_rodada["G5"].rename (columns = mapa_colunas_zona)
   tabela_z4 = recorte_rodada["Z4"].rename (columns = mapa_colunas_zona)
 
+  config_forca = {
+    "Força PageRank (%)": st.column_config.NumberColumn (format = "%.2f%%"),
+  }
+
   # 2. Exibe lado a lado o G5 e o Z4 previstos com base nos resultados já disputados.
   col_g5, col_z4 = st.columns (2)
 
@@ -608,7 +678,8 @@ def renderizar_aba_evolucao_rodada (
 
     st.markdown (f"**G5 Previsto após a Rodada {rodada_selecionada} ({rotulo_modelo})**")
     st.dataframe (
-      tabela_g5.style.format ({"Força PageRank (%)": "{:.2f}%"}),
+      tabela_g5,
+      column_config       = config_forca,
       use_container_width = True,
       hide_index          = True,
     )
@@ -617,7 +688,8 @@ def renderizar_aba_evolucao_rodada (
 
     st.markdown (f"**Z4 Previsto após a Rodada {rodada_selecionada} ({rotulo_modelo})**")
     st.dataframe (
-      tabela_z4.style.format ({"Força PageRank (%)": "{:.2f}%"}),
+      tabela_z4,
+      column_config       = config_forca,
       use_container_width = True,
       hide_index          = True,
     )
@@ -650,20 +722,20 @@ def renderizar_aba_evolucao_rodada (
 # 1. Exibe o gráfico horizontal completo dos 20 clubes sem truncamento de eixos.
 # 2. Exibe as tabelas de maiores altas e quedas com todos os critérios disponíveis.
 # 3. Plota o gráfico de barras agrupadas comparando a Força PageRank (%) dos dois modelos.
-def renderizar_aba_diferencas (comparativo: pd.DataFrame, partidas: pd.DataFrame) -> None:
+def renderizar_aba_diferencas (comparativo, partidas):
 
   # 1. Exibe o gráfico horizontal completo dos 20 clubes sem truncamento de eixos.
   st.subheader ("Impacto dos Critérios de Jogo (Modelo 1 vs Modelo 2)")
 
-  vitorias_visitante = obter_vitorias_como_visitante (partidas)
+  vitorias_visitante      = obter_vitorias_como_visitante (partidas)
   comparativo_enriquecido = comparativo.merge (vitorias_visitante, on = "Clube", how = "left")
 
-  dados_delta = comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = True).copy ()
-  dados_delta["Direção"] = np.where (
-    dados_delta["Delta_M1_para_M2"] > 0,
-    "Subiu no Modelo 2",
-    np.where (dados_delta["Delta_M1_para_M2"] < 0, "Caiu no Modelo 2", "Manteve Posição"),
-    )
+  dados_delta            = comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = True)
+  dados_delta            = dados_delta.copy ()
+  dados_delta["Direção"] = [
+    classificar_direcao_delta (valor)
+    for valor in dados_delta["Delta_M1_para_M2"]
+  ]
 
   grafico_delta = px.bar (
     dados_delta,
@@ -713,29 +785,25 @@ def renderizar_aba_diferencas (comparativo: pd.DataFrame, partidas: pd.DataFrame
   ]
 
   st.markdown ("**Maiores altas no Modelo 2 (saldo, vitórias fora, empates e disciplina):**")
-  altas = (
-    comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = False)
-    .head (5)[colunas_disponiveis]
-    .rename (columns = mapa_colunas_resumo)
-  )
+  altas = comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = False)
+  altas = altas.head (5)
+  altas = altas[colunas_disponiveis]
+  altas = altas.rename (columns = mapa_colunas_resumo)
+
   st.dataframe (
-    altas.style.map (colorir_variacao_posicao, subset = ["Variação"]).format (
-      {"Variação": formatar_variacao_posicao}
-    ),
+    estilizar_tabela_variacao (altas, "Variação"),
     use_container_width = True,
     hide_index          = True,
   )
 
   st.markdown ("**Maiores quedas no Modelo 2 (perda de peso relativo):**")
-  quedas = (
-    comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = True)
-    .head (5)[colunas_disponiveis]
-    .rename (columns = mapa_colunas_resumo)
-  )
+  quedas = comparativo_enriquecido.sort_values ("Delta_M1_para_M2", ascending = True)
+  quedas = quedas.head (5)
+  quedas = quedas[colunas_disponiveis]
+  quedas = quedas.rename (columns = mapa_colunas_resumo)
+
   st.dataframe (
-    quedas.style.map (colorir_variacao_posicao, subset = ["Variação"]).format (
-      {"Variação": formatar_variacao_posicao}
-    ),
+    estilizar_tabela_variacao (quedas, "Variação"),
     use_container_width = True,
     hide_index          = True,
   )
@@ -769,11 +837,50 @@ def renderizar_aba_diferencas (comparativo: pd.DataFrame, partidas: pd.DataFrame
   st.plotly_chart (grafico_barras, use_container_width = True)
 
 
+# Renderiza a aba dedicada à explicação do funcionamento do PageRank para o público:
+# 1. Lê o documento Markdown revisado em disco e o exibe diretamente na aba.
+def renderizar_aba_como_funciona ():
+
+  # 1. Lê o documento Markdown revisado em disco e o exibe diretamente na aba.
+  if CAMINHO_EXPLICACAO_PAGERANK.exists ():
+
+    st.markdown (CAMINHO_EXPLICACAO_PAGERANK.read_text (encoding = "utf-8"))
+
+  else:
+
+    st.warning ("Arquivo docs/COMO_FUNCIONA_O_PAGERANK.md não encontrado no repositório.")
+
+
+# Monta a tabela de histórico de erro do Método das Potências para plotagem direta com Plotly Express:
+# 1. Combina os históricos de erro L1 do Modelo 1 e do Modelo 2 em um único DataFrame.
+def montar_dados_convergencia (resultado):
+
+  # 1. Combina os históricos de erro L1 do Modelo 1 e do Modelo 2 em um único DataFrame.
+  linhas = []
+
+  for iteracao, erro in enumerate (resultado["historico_m1"], start = 1):
+
+    linhas.append ({
+      "Iteração": iteracao,
+      "Erro":     erro,
+      "Modelo":   "Modelo 1 (Apenas Vitórias)",
+    })
+
+  for iteracao, erro in enumerate (resultado["historico_m2"], start = 1):
+
+    linhas.append ({
+      "Iteração": iteracao,
+      "Erro":     erro,
+      "Modelo":   "Modelo 2 (Critérios Ponderados)",
+    })
+
+  return pd.DataFrame (linhas)
+
+
 # Renderiza a aba técnica focada no Método das Potências, na matriz e nas métricas de validação:
 # 1. Exibe os indicadores de convergência e aderência aos rankings oficiais.
 # 2. Plota a curva de decaimento do erro L1 e o mapa de calor da matriz de transição.
-# 3. Disponibiliza o guia explicativo em bloco expansível para consulta sob demanda.
-def renderizar_aba_metodo_potencias (resultado: dict) -> None:
+def renderizar_aba_metodo_potencias (resultado):
 
   # 1. Exibe os indicadores de convergência e aderência aos rankings oficiais.
   renderizar_metricas_tecnicas (resultado)
@@ -786,26 +893,20 @@ def renderizar_aba_metodo_potencias (resultado: dict) -> None:
     "até a diferença L1 entre dois passos consecutivos ficar abaixo de 1e-10."
   )
 
-  grafico_convergencia = go.Figure ()
-  grafico_convergencia.add_trace (
-    go.Scatter (
-      x    = list (range (1, len (resultado["historico_m1"]) + 1)),
-      y    = resultado["historico_m1"],
-      mode = "lines+markers",
-      name = "Modelo 1 (Apenas Vitórias)",
-    )
+  dados_convergencia   = montar_dados_convergencia (resultado)
+  grafico_convergencia = px.line (
+    dados_convergencia,
+    x       = "Iteração",
+    y       = "Erro",
+    color   = "Modelo",
+    markers = True,
+    log_y   = True,
+    labels  = {
+      "Iteração": "Iteração",
+      "Erro":     "Erro Norma L1 (escala log)",
+    },
+    title   = "Queda Geométrica do Erro até a Estabilização",
   )
-  grafico_convergencia.add_trace (
-    go.Scatter (
-      x    = list (range (1, len (resultado["historico_m2"]) + 1)),
-      y    = resultado["historico_m2"],
-      mode = "lines+markers",
-      name = "Modelo 2 (Critérios Ponderados)",
-    )
-  )
-  grafico_convergencia.update_yaxes (type = "log", title = "Erro Norma L1 (escala log)")
-  grafico_convergencia.update_xaxes (title = "Iteração")
-  grafico_convergencia.update_layout (title = "Queda Geométrica do Erro até a Estabilização")
   st.plotly_chart (grafico_convergencia, use_container_width = True)
 
   st.subheader ("Matriz Estocástica de Transição (Modelo 2)")
@@ -830,21 +931,12 @@ def renderizar_aba_metodo_potencias (resultado: dict) -> None:
   grafico_matriz.update_layout (height = 650)
   st.plotly_chart (grafico_matriz, use_container_width = True)
 
-  # 3. Disponibiliza o guia explicativo em bloco expansível para consulta sob demanda.
-  if CAMINHO_GUIA_PUBLICO.exists ():
-
-    st.divider ()
-
-    with st.expander ("Guia Explicativo para o Público"):
-
-      st.markdown (CAMINHO_GUIA_PUBLICO.read_text (encoding = "utf-8"))
-
 
 # Orquestra a configuração da página e a renderização completa do painel interativo:
 # 1. Configura os metadados da página, inicializa a sessão e carrega os dados tratados.
 # 2. Coleta as seleções da barra lateral e executa os cálculos comparativos e temporais.
-# 3. Renderiza as quatro abas principais do aplicativo.
-def executar_aplicacao () -> None:
+# 3. Renderiza as cinco abas principais do aplicativo.
+def executar_aplicacao ():
 
   # 1. Configura os metadados da página, inicializa a sessão e carrega os dados tratados.
   st.set_page_config (
@@ -897,11 +989,12 @@ def executar_aplicacao () -> None:
     penalidade_vermelho     = penalidade_vermelho,
   )
 
-  # 3. Renderiza as quatro abas principais do aplicativo.
-  aba_classificacao, aba_evolucao, aba_diferencas, aba_metodo = st.tabs ([
+  # 3. Renderiza as cinco abas principais do aplicativo.
+  aba_classificacao, aba_evolucao, aba_diferencas, aba_explicacao, aba_metodo = st.tabs ([
     "Classificação Geral",
     "Rodada a Rodada (G5 e Z4)",
     "Efeito dos Critérios (M1 vs M2)",
+    "Como Funciona o PageRank",
     "Método das Potências & Matriz",
   ])
 
@@ -916,6 +1009,10 @@ def executar_aplicacao () -> None:
   with aba_diferencas:
 
     renderizar_aba_diferencas (resultado["comparativo"], partidas)
+
+  with aba_explicacao:
+
+    renderizar_aba_como_funciona ()
 
   with aba_metodo:
 
