@@ -6,7 +6,6 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.analise_ranking import (
-  analisar_sensibilidade_amortecimento,
   gerar_comparativo_completo,
   gerar_tabela_classificacao_modelo,
   simular_evolucao_por_rodada,
@@ -46,6 +45,20 @@ PARAMETROS_PADRAO_MODELO_2 = {
   "penalidade_vermelho":     PENALIDADE_VERMELHO_PADRAO,
 }
 
+COLUNAS_TABELA_MODELO = [
+  "Posição",
+  "Clube",
+  "Força_PageRank_%",
+  "Posição_Oficial",
+  "Variação_vs_Oficial",
+]
+
+MAPA_COLUNAS_TABELA_MODELO = {
+  "Força_PageRank_%":    "Força PageRank (%)",
+  "Posição_Oficial":     "Posição Oficial",
+  "Variação_vs_Oficial": "Variação vs Oficial",
+}
+
 
 # Garante que os pesos do Modelo 2 existam na sessão do Streamlit:
 # 1. Inicializa cada parâmetro com seu valor padrão caso ainda não tenha sido definido.
@@ -60,18 +73,22 @@ def inicializar_parametros_modelo_2 () -> None:
 
 
 # Carrega a base tratada do Campeonato Brasileiro 2024 utilizando cache do Streamlit:
-# 1. Verifica se o arquivo CSV processado já existe em disco para leitura imediata.
-# 2. Caso não exista, executa o pipeline de tratamento sobre os dados brutos.
+# 1. Lê o CSV processado em disco ou executa o pipeline de tratamento sobre os dados brutos.
+# 2. Normaliza o nome de exibição do Botafogo para remover o sufixo estadual desnecessário.
 @st.cache_data
 def obter_dados_campeonato () -> pd.DataFrame:
 
-  # 1. Verifica se o arquivo CSV processado já existe em disco para leitura imediata.
+  # 1. Lê o CSV processado em disco ou executa o pipeline de tratamento sobre os dados brutos.
   if CAMINHO_CSV_PROCESSADO.exists ():
 
-    return pd.read_csv (CAMINHO_CSV_PROCESSADO)
+    partidas = pd.read_csv (CAMINHO_CSV_PROCESSADO)
 
-  # 2. Caso não exista, executa o pipeline de tratamento sobre os dados brutos.
-  return carregar_e_processar_2024 ()
+  else:
+
+    partidas = carregar_e_processar_2024 ()
+
+  # 2. Normaliza o nome de exibição do Botafogo para remover o sufixo estadual desnecessário.
+  return partidas.replace ("Botafogo-RJ", "Botafogo")
 
 
 # Executa e armazena em cache a simulação rodada a rodada (1 a 38) para os dois modelos:
@@ -269,12 +286,12 @@ def renderizar_barra_lateral () -> tuple[str, float, float, float, float, float]
   )
 
 
-# Renderiza os quatro indicadores sintéticos de aderência e convergência no topo da página:
-# 1. Extrai as correlações de Spearman e Kendall e o total de iterações de cada modelo.
-# 2. Exibe os cartões comparativos acompanhados de explicações curtas no tooltip.
-def renderizar_metricas_principais (resultado: dict) -> None:
+# Renderiza os quatro indicadores técnicos de convergência e aderência dentro da aba do método:
+# 1. Extrai iterações do Método das Potências e correlações de Spearman e Kendall.
+# 2. Exibe os cartões priorizando as iterações de convergência na primeira posição.
+def renderizar_metricas_tecnicas (resultado: dict) -> None:
 
-  # 1. Extrai as correlações de Spearman e Kendall e o total de iterações de cada modelo.
+  # 1. Extrai iterações do Método das Potências e correlações de Spearman e Kendall.
   correlacoes = resultado["correlacoes"]
 
   spearman_m1 = correlacoes["spearman_oficial_m1"]
@@ -282,42 +299,41 @@ def renderizar_metricas_principais (resultado: dict) -> None:
   kendall_m1  = correlacoes["kendall_oficial_m1"]
   kendall_m2  = correlacoes["kendall_oficial_m2"]
 
-  # 2. Exibe os cartões comparativos acompanhados de explicações curtas no tooltip.
+  # 2. Exibe os cartões priorizando as iterações de convergência na primeira posição.
   col_1, col_2, col_3, col_4 = st.columns (4)
 
   col_1.metric (
-    "Aderência Spearman — Modelo 1",
-    f"{spearman_m1:.4f}",
-    help = "Correlação de postos entre o Modelo 1 e a tabela oficial CBF (1.0000 indica ordem idêntica).",
+    "Iterações até Convergência (M1 / M2)",
+    f"{resultado['iteracoes_m1']} / {resultado['iteracoes_m2']}",
+    help = "Passos do Método das Potências necessários para o erro L1 ficar abaixo de 1e-10.",
   )
 
   col_2.metric (
-    "Aderência Spearman — Modelo 2",
-    f"{spearman_m2:.4f}",
-    delta = f"{spearman_m2 - spearman_m1:+.4f}",
-    help  = "Correlação de postos entre o Modelo 2 e a tabela oficial CBF; a seta indica o ganho sobre o Modelo 1.",
+    "Aderência Spearman — Modelo 1",
+    f"{spearman_m1:.4f}",
+    help = "Correlação de postos entre o Modelo 1 e a classificação oficial CBF (máximo 1.0000).",
   )
 
   col_3.metric (
-    "Concordância Kendall — Modelo 2",
-    f"{kendall_m2:.4f}",
-    delta = f"{kendall_m2 - kendall_m1:+.4f}",
-    help  = "Mede a proporção de pares de clubes ordenados da mesma forma que na tabela oficial CBF.",
+    "Aderência Spearman — Modelo 2",
+    f"{spearman_m2:.4f}",
+    delta = f"{spearman_m2 - spearman_m1:+.4f}",
+    help  = "Correlação de postos entre o Modelo 2 e a classificação oficial CBF.",
   )
 
   col_4.metric (
-    "Iterações até Convergência (M1 / M2)",
-    f"{resultado['iteracoes_m1']} / {resultado['iteracoes_m2']}",
-    help = "Passos do Método das Potências necessários para atingir estabilidade numérica (tolerância 1e-10).",
+    "Concordância Kendall — Modelo 2",
+    f"{kendall_m2:.4f}",
+    delta = f"{kendall_m2 - kendall_m1:+.4f}",
+    help  = "Proporção de pares de clubes ordenados da mesma maneira que na tabela oficial CBF.",
   )
 
 
-# Renderiza a aba principal com a tabela completa dos 20 clubes e o gráfico de força:
-# 1. Formata os cabeçalhos, aplica cores à variação e exibe todos os 20 clubes sem corte.
-# 2. Plota a distribuição percentual de força competitiva (PageRank %) entre os clubes.
+# Renderiza a aba principal exclusivamente com a tabela completa dos 20 clubes:
+# 1. Exibe a classificação oficial da CBF ou a projeção enxuta de 5 colunas do modelo ativo.
 def renderizar_aba_classificacao (comparativo: pd.DataFrame, modo_visao: str) -> None:
 
-  # 1. Formata os cabeçalhos, aplica cores à variação e exibe todos os 20 clubes sem corte.
+  # 1. Exibe a classificação oficial da CBF ou a projeção enxuta de 5 colunas do modelo ativo.
   titulos_visao = {
     "oficial":  "Classificação Oficial CBF (380 Partidas)",
     "modelo_1": "Classificação Simulada — Modelo 1 (Simples)",
@@ -343,16 +359,13 @@ def renderizar_aba_classificacao (comparativo: pd.DataFrame, modo_visao: str) ->
       "negativa (-) indica quantas posições caiu."
     )
 
-    tabela_limpa = tabela_exibicao.rename (columns = {
-      "Força_PageRank_%":    "Força PageRank (%)",
-      "Posição_Oficial":     "Posição Oficial",
-      "Variação_vs_Oficial": "Variação vs Oficial",
-      "Pts_Reais":           "Pontos Reais",
-      "SG_Real":             "Saldo de Gols",
-    })
+    tabela_enxuta = (
+      tabela_exibicao[COLUNAS_TABELA_MODELO]
+      .rename (columns = MAPA_COLUNAS_TABELA_MODELO)
+    )
 
     tabela_estilizada = (
-      tabela_limpa.style
+      tabela_enxuta.style
       .map (colorir_variacao_posicao, subset = ["Variação vs Oficial"])
       .format ({
         "Força PageRank (%)":  "{:.2f}%",
@@ -366,33 +379,6 @@ def renderizar_aba_classificacao (comparativo: pd.DataFrame, modo_visao: str) ->
       hide_index          = True,
       height              = ALTURA_TABELA_COMPLETA,
     )
-
-  # 2. Plota a distribuição percentual de força competitiva (PageRank %) entre os clubes.
-  st.subheader ("Distribuição de Força Competitiva (PageRank %)")
-
-  dados_barras = comparativo.melt (
-    id_vars    = ["Clube", "Pos_Oficial"],
-    value_vars = ["PR_Simples", "PR_Elaborado"],
-    var_name   = "Modelo",
-    value_name = "PageRank",
-  )
-
-  dados_barras["Modelo"] = dados_barras["Modelo"].replace ({
-    "PR_Simples":   "Modelo 1 (Simples — Só Vitórias)",
-    "PR_Elaborado": "Modelo 2 (Elaborado — Ponderado)",
-  })
-  dados_barras["Força (%)"] = dados_barras["PageRank"] * 100.0
-
-  grafico_barras = px.bar (
-    dados_barras,
-    x       = "Clube",
-    y       = "Força (%)",
-    color   = "Modelo",
-    barmode = "group",
-    title   = "Força PageRank (%) por Clube — Ordenado pela Classificação Oficial",
-  )
-  grafico_barras.update_layout (xaxis_tickangle = -45)
-  st.plotly_chart (grafico_barras, use_container_width = True)
 
 
 # Renderiza a aba de evolução temporal rodada a rodada com destaque para G5 e Z4:
@@ -488,12 +474,12 @@ def renderizar_aba_evolucao_rodada (
   st.plotly_chart (grafico_evolucao, use_container_width = True)
 
 
-# Renderiza a aba de deslocamento de posições entre o Modelo 1 e o Modelo 2:
-# 1. Calcula a direção da mudança de cada clube ao adicionar pesos de contexto.
-# 2. Exibe o gráfico horizontal e as tabelas das maiores altas e quedas.
+# Renderiza a aba comparativa entre Modelo 1 e Modelo 2 com deslocamento e força competitiva:
+# 1. Exibe o gráfico horizontal de deslocamento de posições e as tabelas de altas e quedas.
+# 2. Plota o gráfico de barras agrupadas comparando a Força PageRank (%) dos dois modelos.
 def renderizar_aba_diferencas (comparativo: pd.DataFrame) -> None:
 
-  # 1. Calcula a direção da mudança de cada clube ao adicionar pesos de contexto.
+  # 1. Exibe o gráfico horizontal de deslocamento de posições e as tabelas de altas e quedas.
   st.subheader ("Impacto dos Critérios de Jogo (Modelo 1 vs Modelo 2)")
 
   dados_delta = comparativo.sort_values ("Delta_M1_para_M2", ascending = True).copy ()
@@ -503,7 +489,6 @@ def renderizar_aba_diferencas (comparativo: pd.DataFrame) -> None:
     np.where (dados_delta["Delta_M1_para_M2"] < 0, "Caiu no Modelo 2", "Manteve Posição"),
     )
 
-  # 2. Exibe o gráfico horizontal e as tabelas das maiores altas e quedas.
   grafico_delta = px.bar (
     dados_delta,
     x                  = "Delta_M1_para_M2",
@@ -561,59 +546,79 @@ def renderizar_aba_diferencas (comparativo: pd.DataFrame) -> None:
     )
     st.dataframe (quedas, use_container_width = True, hide_index = True)
 
+  # 2. Plota o gráfico de barras agrupadas comparando a Força PageRank (%) dos dois modelos.
+  st.divider ()
+  st.subheader ("Distribuição de Força Competitiva (PageRank %)")
 
-# Renderiza a aba técnica com convergência numérica, sensibilidade e matriz de transição:
-# 1. Plota o decaimento geométrico do erro L1 até a tolerância de parada.
-# 2. Exibe a tabela de sensibilidade do fator de amortecimento e o mapa de calor da matriz.
-def renderizar_aba_tecnica (partidas: pd.DataFrame, resultado: dict) -> None:
+  dados_barras = comparativo.melt (
+    id_vars    = ["Clube", "Pos_Oficial"],
+    value_vars = ["PR_Simples", "PR_Elaborado"],
+    var_name   = "Modelo",
+    value_name = "PageRank",
+  )
 
-  # 1. Plota o decaimento geométrico do erro L1 até a tolerância de parada.
-  col_convergencia, col_sensibilidade = st.columns (2)
+  dados_barras["Modelo"] = dados_barras["Modelo"].replace ({
+    "PR_Simples":   "Modelo 1 (Simples — Só Vitórias)",
+    "PR_Elaborado": "Modelo 2 (Elaborado — Ponderado)",
+  })
+  dados_barras["Força (%)"] = dados_barras["PageRank"] * 100.0
 
-  with col_convergencia:
+  grafico_barras = px.bar (
+    dados_barras,
+    x       = "Clube",
+    y       = "Força (%)",
+    color   = "Modelo",
+    barmode = "group",
+    title   = "Força PageRank (%) por Clube — Ordenado pela Classificação Oficial",
+  )
+  grafico_barras.update_layout (xaxis_tickangle = -45)
+  st.plotly_chart (grafico_barras, use_container_width = True)
 
-    st.subheader ("Convergência do Algoritmo das Potências")
 
-    grafico_convergencia = go.Figure ()
-    grafico_convergencia.add_trace (
-      go.Scatter (
-        x    = list (range (1, len (resultado["historico_m1"]) + 1)),
-        y    = resultado["historico_m1"],
-        mode = "lines+markers",
-        name = "Modelo 1 (Simples)",
-      )
+# Renderiza a aba técnica focada no Método das Potências, na matriz e nas métricas de validação:
+# 1. Exibe os indicadores de convergência e aderência aos rankings oficiais.
+# 2. Plota a curva de decaimento do erro L1 e o mapa de calor da matriz de transição.
+# 3. Disponibiliza o guia explicativo em bloco expansível para consulta sob demanda.
+def renderizar_aba_metodo_potencias (resultado: dict) -> None:
+
+  # 1. Exibe os indicadores de convergência e aderência aos rankings oficiais.
+  renderizar_metricas_tecnicas (resultado)
+  st.divider ()
+
+  # 2. Plota a curva de decaimento do erro L1 e o mapa de calor da matriz de transição.
+  st.subheader ("Convergência do Método das Potências")
+  st.caption (
+    "A cada iteração, o vetor de força dos clubes é multiplicado pela matriz de transição "
+    "até a diferença L1 entre dois passos consecutivos ficar abaixo de 1e-10."
+  )
+
+  grafico_convergencia = go.Figure ()
+  grafico_convergencia.add_trace (
+    go.Scatter (
+      x    = list (range (1, len (resultado["historico_m1"]) + 1)),
+      y    = resultado["historico_m1"],
+      mode = "lines+markers",
+      name = "Modelo 1 (Simples)",
     )
-    grafico_convergencia.add_trace (
-      go.Scatter (
-        x    = list (range (1, len (resultado["historico_m2"]) + 1)),
-        y    = resultado["historico_m2"],
-        mode = "lines+markers",
-        name = "Modelo 2 (Elaborado)",
-      )
+  )
+  grafico_convergencia.add_trace (
+    go.Scatter (
+      x    = list (range (1, len (resultado["historico_m2"]) + 1)),
+      y    = resultado["historico_m2"],
+      mode = "lines+markers",
+      name = "Modelo 2 (Elaborado)",
     )
-    grafico_convergencia.update_yaxes (type = "log", title = "Erro Norma L1 (escala log)")
-    grafico_convergencia.update_xaxes (title = "Iteração")
-    grafico_convergencia.update_layout (title = "Decaimento do Erro até Tolerância 1e-10")
-    st.plotly_chart (grafico_convergencia, use_container_width = True)
+  )
+  grafico_convergencia.update_yaxes (type = "log", title = "Erro Norma L1 (escala log)")
+  grafico_convergencia.update_xaxes (title = "Iteração")
+  grafico_convergencia.update_layout (title = "Queda Geométrica do Erro até a Estabilização")
+  st.plotly_chart (grafico_convergencia, use_container_width = True)
 
-  # 2. Exibe a tabela de sensibilidade do fator de amortecimento e o mapa de calor da matriz.
-  with col_sensibilidade:
-
-    st.subheader ("Estabilidade por Fator de Amortecimento")
-
-    tabela_sensibilidade = analisar_sensibilidade_amortecimento (partidas).rename (columns = {
-      "Fator_Amortecimento": "Amortecimento",
-      "Spearman_rho":        "Spearman",
-      "Kendall_tau":         "Kendall",
-      "Top_3":               "Top 3",
-    })
-
-    st.dataframe (tabela_sensibilidade, use_container_width = True, hide_index = True)
-    st.info (
-      "O pódio (Top 3) mantém-se estável na faixa padrão de amortecimento entre 0.70 e 0.90."
-    )
-
-  st.subheader ("Mapa de Calor da Matriz Estocástica de Transição — Modelo 2")
+  st.subheader ("Matriz Estocástica de Transição — Modelo 2")
+  st.caption (
+    "Cada coluna representa um clube transferindo prestígio aos adversários que o venceram "
+    "ou empataram (soma de cada coluna = 1.0)."
+  )
   clubes = resultado["clubes"]
 
   grafico_matriz = px.imshow (
@@ -622,20 +627,29 @@ def renderizar_aba_tecnica (partidas: pd.DataFrame, resultado: dict) -> None:
     y                      = clubes,
     color_continuous_scale = "Blues",
     labels                 = {
-      "x":     "Clube Doador (Perdedor/Empate)",
-      "y":     "Clube Receptor (Vencedor/Empate)",
+      "x":     "Clube que Cede Prestígio",
+      "y":     "Clube que Recebe Prestígio",
       "color": "Probabilidade",
     },
-    title                  = "Matriz Estocástica de Transição (Colunas somam 1.0)",
+    title                  = "Fluxo de Prestígio entre os 20 Clubes",
   )
   grafico_matriz.update_layout (height = 650)
   st.plotly_chart (grafico_matriz, use_container_width = True)
+
+  # 3. Disponibiliza o guia explicativo em bloco expansível para consulta sob demanda.
+  if CAMINHO_GUIA_PUBLICO.exists ():
+
+    st.divider ()
+
+    with st.expander ("Guia Explicativo para o Público"):
+
+      st.markdown (CAMINHO_GUIA_PUBLICO.read_text (encoding = "utf-8"))
 
 
 # Orquestra a configuração da página e a renderização completa do painel interativo:
 # 1. Configura os metadados da página, inicializa a sessão e carrega os dados tratados.
 # 2. Coleta as seleções da barra lateral e executa os cálculos comparativos e temporais.
-# 3. Renderiza as abas de navegação do aplicativo.
+# 3. Renderiza as quatro abas principais do aplicativo.
 def executar_aplicacao () -> None:
 
   # 1. Configura os metadados da página, inicializa a sessão e carrega os dados tratados.
@@ -678,15 +692,12 @@ def executar_aplicacao () -> None:
     penalidade_vermelho     = penalidade_vermelho,
   )
 
-  renderizar_metricas_principais (resultado)
-
-  # 3. Renderiza as abas de navegação do aplicativo.
-  aba_classificacao, aba_evolucao, aba_diferencas, aba_tecnica, aba_guia = st.tabs ([
-    "Classificação & Simulação",
-    "Evolução por Rodada (G5 e Z4)",
-    "Comparativo M1 vs M2",
-    "Matriz & Convergência",
-    "Guia para o Público",
+  # 3. Renderiza as quatro abas principais do aplicativo.
+  aba_classificacao, aba_evolucao, aba_diferencas, aba_metodo = st.tabs ([
+    "Classificação Geral",
+    "Rodada a Rodada (G5 e Z4)",
+    "Efeito dos Critérios (M1 vs M2)",
+    "Método das Potências & Matriz",
   ])
 
   with aba_classificacao:
@@ -701,19 +712,9 @@ def executar_aplicacao () -> None:
 
     renderizar_aba_diferencas (resultado["comparativo"])
 
-  with aba_tecnica:
+  with aba_metodo:
 
-    renderizar_aba_tecnica (partidas, resultado)
-
-  with aba_guia:
-
-    if CAMINHO_GUIA_PUBLICO.exists ():
-
-      st.markdown (CAMINHO_GUIA_PUBLICO.read_text (encoding = "utf-8"))
-
-    else:
-
-      st.warning ("Arquivo docs/GUIA_PARA_O_PUBLICO.md não encontrado.")
+    renderizar_aba_metodo_potencias (resultado)
 
 
 if __name__ == "__main__":
