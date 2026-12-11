@@ -19,11 +19,11 @@ from src.motor_pagerank import FATOR_AMORTECIMENTO_PADRAO
 from src.tratamento_dados import carregar_e_processar_2024
 
 
-CAMINHO_CSV_PROCESSADO     = Path ("data/processed/partidas_2024.csv")
+CAMINHO_CSV_PROCESSADO      = Path ("data/processed/partidas_2024.csv")
 CAMINHO_EXPLICACAO_PAGERANK = Path ("docs/COMO_FUNCIONA_O_PAGERANK.md")
-URL_ESCUDO_BOTAFOGO        = "https://upload.wikimedia.org/wikipedia/commons/5/52/Botafogo_de_Futebol_e_Regatas_logo.svg"
-ALTURA_TABELA_COMPLETA     = 738
-ALTURA_GRAFICO_DELTA       = 650
+URL_ESCUDO_BOTAFOGO         = "https://upload.wikimedia.org/wikipedia/commons/5/52/Botafogo_de_Futebol_e_Regatas_logo.svg"
+ALTURA_TABELA_COMPLETA      = 738
+ALTURA_GRAFICO_DELTA        = 650
 
 OPCOES_VISAO_TABELA = {
   "Tabela Oficial (CBF)":            "oficial",
@@ -526,12 +526,26 @@ def renderizar_barra_lateral ():
   )
 
 
-# Renderiza os quatro indicadores técnicos de convergência e aderência dentro da aba do método:
-# 1. Extrai iterações do Método das Potências e correlações de Spearman e Kendall.
-# 2. Exibe os cartões priorizando as iterações de convergência na primeira posição.
+# Renderiza o bloco simétrico de coeficientes estatísticos de correlação de rankings:
+# 1. Exibe o subtítulo com tooltip explicando o papel da validação externa frente à tabela CBF.
+# 2. Exibe os 4 cartões simétricos (Spearman M1/M2 e Kendall M1/M2) com o ganho relativo.
 def renderizar_metricas_tecnicas (resultado):
 
-  # 1. Extrai iterações do Método das Potências e correlações de Spearman e Kendall.
+  # 1. Exibe o subtítulo com tooltip explicando o papel da validação externa frente à tabela CBF.
+  st.subheader (
+    "Coeficientes Estatísticos de Correlação de Rankings",
+    help = (
+      "Métricas externas de validação (escala de -1 a 1) que medem o grau de concordância "
+      "entre o ranking obtido pelo autovetor do PageRank e a classificação oficial da CBF, "
+      "sem interferir no cálculo do modelo."
+    ),
+  )
+  st.caption (
+    "Auditoria externa dos rankings gerados frente à tabela oficial da CBF "
+    "(Spearman avalia diferença de posições; Kendall avalia pares ordenados no mesmo sentido)."
+  )
+
+  # 2. Exibe os 4 cartões simétricos (Spearman M1/M2 e Kendall M1/M2) com o ganho relativo.
   correlacoes = resultado["correlacoes"]
 
   spearman_m1 = correlacoes["spearman_oficial_m1"]
@@ -539,33 +553,32 @@ def renderizar_metricas_tecnicas (resultado):
   kendall_m1  = correlacoes["kendall_oficial_m1"]
   kendall_m2  = correlacoes["kendall_oficial_m2"]
 
-  # 2. Exibe os cartões priorizando as iterações de convergência na primeira posição.
   col_1, col_2, col_3, col_4 = st.columns (4)
 
   col_1.metric (
-    "Iterações até Convergência (M1 / M2)",
-    f"{resultado['iteracoes_m1']} / {resultado['iteracoes_m2']}",
-    help = "Passos do Método das Potências necessários para o erro L1 ficar abaixo de 1e-10.",
+    "Correlação de Spearman (Modelo 1)",
+    f"{spearman_m1:.4f}",
+    help = "Correlação de postos entre o Modelo 1 e a classificação oficial CBF (escala de -1 a 1).",
   )
 
   col_2.metric (
-    "Aderência Spearman (Modelo 1)",
-    f"{spearman_m1:.4f}",
-    help = "Correlação de postos entre o Modelo 1 e a classificação oficial CBF (máximo 1.0000).",
+    "Correlação de Spearman (Modelo 2)",
+    f"{spearman_m2:.4f}",
+    delta = f"{spearman_m2 - spearman_m1:+.4f}",
+    help  = "Correlação de postos entre o Modelo 2 e a classificação oficial CBF (escala de -1 a 1).",
   )
 
   col_3.metric (
-    "Aderência Spearman (Modelo 2)",
-    f"{spearman_m2:.4f}",
-    delta = f"{spearman_m2 - spearman_m1:+.4f}",
-    help  = "Correlação de postos entre o Modelo 2 e a classificação oficial CBF.",
+    "Correlação de Kendall (Modelo 1)",
+    f"{kendall_m1:.4f}",
+    help = "Proporção de pares de clubes ordenados da mesma forma que na tabela oficial CBF (escala de -1 a 1).",
   )
 
   col_4.metric (
-    "Concordância Kendall (Modelo 2)",
+    "Correlação de Kendall (Modelo 2)",
     f"{kendall_m2:.4f}",
     delta = f"{kendall_m2 - kendall_m1:+.4f}",
-    help  = "Proporção de pares de clubes ordenados da mesma maneira que na tabela oficial CBF.",
+    help  = "Proporção de pares de clubes ordenados da mesma forma que na tabela oficial CBF (escala de -1 a 1).",
   )
 
 
@@ -878,19 +891,23 @@ def montar_dados_convergencia (resultado):
 
 
 # Renderiza a aba técnica focada no Método das Potências, na matriz e nas métricas de validação:
-# 1. Exibe os indicadores de convergência e aderência aos rankings oficiais.
+# 1. Exibe o bloco simétrico de coeficientes estatísticos de correlação de rankings.
 # 2. Plota a curva de decaimento do erro L1 e o mapa de calor da matriz de transição.
 def renderizar_aba_metodo_potencias (resultado):
 
-  # 1. Exibe os indicadores de convergência e aderência aos rankings oficiais.
+  # 1. Exibe o bloco simétrico de coeficientes estatísticos de correlação de rankings.
   renderizar_metricas_tecnicas (resultado)
   st.divider ()
 
   # 2. Plota a curva de decaimento do erro L1 e o mapa de calor da matriz de transição.
+  iteracoes_m1 = resultado["iteracoes_m1"]
+  iteracoes_m2 = resultado["iteracoes_m2"]
+
   st.subheader ("Convergência do Método das Potências")
   st.caption (
     "A cada iteração, o vetor de força dos clubes é multiplicado pela matriz de transição "
-    "até a diferença L1 entre dois passos consecutivos ficar abaixo de 1e-10."
+    f"até a diferença L1 entre dois passos consecutivos ficar abaixo de 10⁻¹⁰ "
+    f"({iteracoes_m1} iterações no Modelo 1 e {iteracoes_m2} no Modelo 2)."
   )
 
   dados_convergencia   = montar_dados_convergencia (resultado)
